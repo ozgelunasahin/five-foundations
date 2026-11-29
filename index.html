@@ -63,24 +63,24 @@ a{color:inherit}
 .needle{transform-box:view-box;transform-origin:200px 196px;transform:rotate(var(--deg))}
 @media (prefers-reduced-motion:no-preference){
   /* opening: the letter lifts out, the pocket and brush let go, the whole scene fades, then the page arrives in steps */
-  .letter{transition:transform .9s cubic-bezier(.22,1,.36,1), box-shadow .9s ease}
-  .pocket-wrap{transition:transform .9s cubic-bezier(.22,1,.36,1) .12s, opacity .55s ease .3s}
-  .brush,.env-sub{transition:opacity .5s ease .1s}
-  .envelope{transition:opacity .4s ease}
+  .letter{transition:transform 1.6s cubic-bezier(.22,1,.36,1), box-shadow 1.6s ease}
+  .pocket-wrap{transition:transform 1.6s cubic-bezier(.22,1,.36,1) .2s, opacity .9s ease .7s}
+  .brush,.env-sub{transition:opacity .9s ease .2s}
+  .envelope{transition:opacity .8s ease}
   .received.opening .letter{transform:translateY(-42%) scale(1.04);box-shadow:var(--shadow)}
   .received.opening .pocket-wrap{transform:translateY(48px);opacity:0}
   .envelope.opening .brush,.envelope.opening .env-sub{opacity:0}
   .envelope.leaving{opacity:0}
-  .profile.show > *{animation:rise .8s cubic-bezier(.22,1,.36,1) both}
-  .profile.show > :nth-child(2){animation-delay:.09s}
-  .profile.show > :nth-child(3){animation-delay:.18s}
-  .profile.show > :nth-child(4){animation-delay:.27s}
-  .profile.show > :nth-child(n+5){animation-delay:.36s}
+  .profile.show > *{animation:rise 1.3s cubic-bezier(.22,1,.36,1) both}
+  .profile.show > :nth-child(2){animation-delay:.25s}
+  .profile.show > :nth-child(3){animation-delay:.5s}
+  .profile.show > :nth-child(4){animation-delay:.75s}
+  .profile.show > :nth-child(n+5){animation-delay:1s}
   @keyframes rise{from{opacity:0;transform:translateY(22px)}}
   /* like a clock hand: starts neutral (upright), then ticks to its reading one step per situation, while the arc grows behind it */
-  .needle.tick{animation:swing calc(var(--n) * 1s) steps(var(--n), end) .8s both}
+  .needle.tick{animation:swing calc(var(--n) * 1.2s) steps(var(--n), end) 2s both}
   @keyframes swing{from{transform:rotate(0deg)}}
-  .fillarc{stroke-dasharray:1;animation:draw calc(var(--n) * 1s) steps(var(--n), end) .8s both}
+  .fillarc{stroke-dasharray:1;animation:draw calc(var(--n) * 1.2s) steps(var(--n), end) 2s both}
   @keyframes draw{from{stroke-dashoffset:1}}
 }
 
@@ -271,12 +271,22 @@ footer b{color:var(--ink-2);font-weight:600}
 .q-intro{display:grid;gap:18px}
 .q-intro h1{font-size:clamp(34px,6vw,56px);line-height:1;font-weight:600}
 .q-lede{font-size:20px;color:var(--ink-2);max-width:34em}
-.q-how{margin:0;padding:0;list-style:none;display:grid;gap:10px;border-top:1px solid var(--line);padding-top:18px}
-.q-how li{font-size:17px;color:var(--ink-2)} .q-how b{color:var(--ink);font-weight:600}
-#q-start{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:6px}
-#q-start label{display:grid;gap:5px;font-family:var(--display);font-size:13px;font-weight:700;color:var(--ink-2);flex:1 1 220px;max-width:320px}
-#q-start input{font:inherit;font-size:17px;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:6px;padding:10px 12px;width:100%}
-#q-start input:focus{outline:none;border-color:var(--sky)}
+#q-start{display:grid;gap:14px;margin-top:8px;border-top:1px solid var(--line);padding-top:22px}
+.q-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:560px}
+.q-fields label{display:grid;gap:5px;font-family:var(--display);font-size:13px;font-weight:700;color:var(--ink-2);min-width:0}
+.q-fields label.wide{grid-column:1 / -1}
+.q-fields input{font:inherit;font-size:17px;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:6px;padding:10px 12px;width:100%}
+.q-fields input:focus{outline:none;border-color:var(--sky)}
+#q-start .send-check,#q-start .send-small{max-width:560px}
+.q-text{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:20px}
+.q-text h2{font-size:15px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-top:6px}
+.q-text p{font-size:18px;line-height:1.55;color:var(--ink-2);max-width:38em} .q-text b{color:var(--ink);font-weight:600}
+.q-err{font-family:var(--display);font-size:14.5px;font-weight:600;color:var(--earth)}
+.q-wait{display:grid;justify-items:center;gap:18px;padding-block:18vh;text-align:center}
+.q-wait p{font-family:var(--display);font-size:20px;font-weight:500;color:var(--ink-2)}
+.wait-needle{transform-box:view-box;transform-origin:60px 62px}
+@media (prefers-reduced-motion:no-preference){ .wait-needle{animation:waitswing 1.6s ease-in-out infinite alternate} @keyframes waitswing{from{transform:rotate(-38deg)} to{transform:rotate(38deg)}} }
+@media (max-width:520px){ .q-fields{grid-template-columns:1fr} }
 .q-item{display:grid;gap:22px}
 .q-top{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;font-family:var(--display);font-size:13px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
 .q-bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden} .q-bar i{display:block;height:100%;background:var(--sky);transition:width .3s ease}
@@ -313,18 +323,32 @@ footer b{color:var(--ink-2);font-weight:600}
   <!-- 0. the questionnaire: Draft v5.2, one prompt per screen -->
   <section class="quiz" id="quiz">
     <div class="q-intro" id="q-intro">
-      <span class="eyebrow">Five Foundations · a self-diagnostic mirror</span>
-      <h1>How do you lead when it gets hard?</h1>
-      <p class="q-lede">Twenty prompts, about six minutes. At the end you get your compass: how your five foundations (Open, Grounded, Connected, Directed, Advancing) responded under pressure, and the one or two worth working with.</p>
-      <ul class="q-how">
-        <li><b>Bring real situations.</b> For each prompt, answer from a recent moment that fits it. What was actually true, not how you respond at your best.</li>
-        <li><b>Trust the first response.</b> Pick the option that lands first.</li>
-        <li><b>A mirror, not a measurement.</b> No score and no type. It shows a pattern you can work with.</li>
-      </ul>
+      <span class="eyebrow">Five Foundations</span>
+      <h1>A Self-Diagnostic Mirror</h1>
+      <p class="q-lede">Twenty prompts. A pattern across five foundations. A mirror for where your leadership is alive, contracted, or asleep, and what is ready to open next.</p>
+      <div class="q-text">
+        <h2>What this is</h2>
+        <p>This is a mirror, not a measurement. It will not assign you a stage or a score. It will surface the pattern of how your five foundations, Open, Grounded, Connected, Directed and Advancing, are actually expressing themselves right now, under real pressure. The pattern is the signal. It points to one or two precise developmental edges worth working with.</p>
+        <h2>How to use it</h2>
+        <p><b>Bring a real situation.</b> For each prompt, answer from your actual recent experience in a situation that matches it. Answer from what was actually true, not from how you would like to respond, and not from how you respond at your best.</p>
+        <p><b>Trust the first response.</b> For each prompt, mark the option that lands first. Second-guessing usually moves you toward the answer you wish were true. The mirror works best when you let it.</p>
+        <p><b>Read it with someone.</b> Self-perception has well-known blind spots. A coach, a trusted peer, or a partner who knows you well will see things you cannot.</p>
+      </div>
       <form id="q-start" novalidate>
-        <label for="q-name">Your first name<input type="text" id="q-name" autocomplete="given-name" maxlength="40"></label>
-        <button class="btn" type="submit">Start</button>
+        <div class="q-fields">
+          <label for="q-name">First name<input type="text" id="q-name" autocomplete="given-name" maxlength="40" required></label>
+          <label for="q-last">Last name<input type="text" id="q-last" autocomplete="family-name" maxlength="60" required></label>
+          <label for="q-email" class="wide">Email<input type="email" id="q-email" autocomplete="email" maxlength="120" required></label>
+        </div>
+        <label class="send-check" for="q-updates"><input type="checkbox" id="q-updates"><span>I would also like to hear now and then about circles, workshops and retreats. <em>Optional</em></span></label>
+        <p class="send-small">We will send your compass to this address when you finish, and keep your name and address together with your answers.</p>
+        <p class="q-err" id="q-err" role="alert" hidden></p>
+        <div><button class="btn" type="submit">Begin the twenty prompts</button></div>
       </form>
+    </div>
+    <div class="q-wait" id="q-wait" hidden>
+      <svg viewBox="0 0 120 70" width="120" height="70" aria-hidden="true"><path d="M 12 62 A 50 50 0 0 1 108 62" fill="none" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/><g class="wait-needle"><path d="M 57 62 L 60 22 L 63 62 Z" fill="var(--sky)"/></g><circle cx="60" cy="62" r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/></svg>
+      <p>Drawing your compass from your twenty answers.</p>
     </div>
     <div class="q-item" id="q-item" hidden>
       <div class="q-top"><span id="q-count">1 of 20</span><div class="q-bar" aria-hidden="true"><i id="q-fill"></i></div></div>
@@ -838,8 +862,8 @@ rec.addEventListener("click", ()=>{
   const show = ()=>{ env.hidden = true; pro.hidden = false; window.scrollTo({top:0, behavior:"auto"}); pro.classList.add("show"); drawCompass(); };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return show();
   rec.blur(); rec.classList.add("opening"); env.classList.add("opening");      // letter lifts, pocket and brush let go
-  setTimeout(()=>env.classList.add("leaving"), 850);                 // the scene fades
-  setTimeout(show, 1250);                                            // the page arrives, the needle swings to its reading
+  setTimeout(()=>env.classList.add("leaving"), 1700);                // the scene fades
+  setTimeout(show, 2500);                                            // the page arrives, the needle swings to its reading
 });
 
 function buildEditor(){
@@ -882,8 +906,9 @@ const CONFIG = {
 const GFORM = { action: "https://docs.google.com/forms/d/e/1FAIpQLSdGVrccY7xsRX_uSAiXN153xw3-HX06IhJOROHgQVqxS-1GJA/formResponse", fields: {"name": "entry.1271881835", "items": [{"e": "entry.2074459155", "o": ["a) I get genuinely curious about how they arrived there.", "b) I run through every possible counter-argument and worry about getting it wrong.", "c) I shift the conversation or try to move to a different topic."]}, {"e": "entry.1442735705", "o": ["a) I sit with not-knowing and let the situation reveal more before I move.", "b) I keep researching, modelling, asking — I need to be sure before I act.", "c) I delay, deflect, or hope it resolves itself."]}, {"e": "entry.239763036", "o": ["a) I take it in, test it, and update if it lands.", "b) I marshal evidence, replay the conversation, defend the frame.", "c) I withdraw, and avoid the topic with this person from now on."]}, {"e": "entry.1712714141", "o": ["a) I say so and stay curious about what might emerge.", "b) I work fast to find my angle — not-knowing in front of others feels uncomfortable.", "c) I disengage slightly — conversations where I have nothing to offer feel draining."]}, {"e": "entry.1219815113", "o": ["a) Something in me actually settles. The body releases a little. Rest is real.", "b) I am still carrying the same weight. The body stays dense. I sit but I am not resting — I am just not moving.", "c) I go flat. Not peaceful, not burdened — just not much there. The inner life goes quiet in a way that is not rest."]}, {"e": "entry.1519481248", "o": ["a) I feel it fully and stay present in it. The pressure does not knock me out of contact with myself.", "b) Outwardly I go still. Inwardly I close. I will not be moved — I wait, endure, outlast. The resistance is total and quiet.", "c) I am no longer quite there. The pressure continues but I have gone somewhere I no longer register it."]}, {"e": "entry.409956449", "o": ["a) I can feel myself here — breath, weight, sensation. The body is a place I can inhabit.", "b) There is a heaviness, a density. Tension I carry without knowing where to put it.", "c) I don’t find much when I look inward. I live mostly in my head; the body is largely background."]}, {"e": "entry.175535078", "o": ["a) I find my way to what is. Not always quickly, but peace with reality is possible for me.", "b) I know I cannot change it and still cannot accept it. A quiet resistance persists. I endure the friction rather than release it.", "c) It goes somewhere I no longer feel it. Not resolved — just absent."]}, {"e": "entry.1032919240", "o": ["a) I stay present, hear them, hold my own perspective without collapsing into theirs.", "b) I attend to their feelings carefully, often at the expense of what I actually think.", "c) I create distance — I assume they need space, or I need space."]}, {"e": "entry.1232212484", "o": ["a) I say it plainly and warmly, in a way they can hear.", "b) I soften it so it does not really land — or I hold it now and work the relationship afterward to shift their position.", "c) I stay quiet; I notice the disagreement in myself but it does not come out."]}, {"e": "entry.405658794", "o": ["a) I check what is actually true for me, and respond from there.", "b) I say yes and figure out how to make it work and make sure they are happy.", "c) I say yes, and then quietly under-deliver or disappear."]}, {"e": "entry.1654157403", "o": ["a) I stay in contact and speak from what is actually true for me.", "b) I work the situation — I think strategically about how to win them over, how to get them to my position. Or I press harder and defend my ground with force.", "c) I withdraw — I disengage from the relationship and wait for the field to shift."]}, {"e": "entry.1821722961", "o": ["a) I have a clear felt sense — not always articulate, but recognisable as mine.", "b) I know what I should want, what would look right, what others expect.", "c) I am not sure; it shifts; I would need to think about it."]}, {"e": "entry.1182672642", "o": ["a) I make the choice I can stand behind, even when it is costly.", "b) I try to do both at high standard and burn the buffer.", "c) I let it resolve itself — schedules shift, things slip."]}, {"e": "entry.110581079", "o": ["a) Values I have explicitly chosen and can name.", "b) Expectations, standards, shoulds — internal or external.", "c) Whatever was loudest or most urgent."]}, {"e": "entry.497817282", "o": ["a) I name what I want, take the direct step, and stay in it.", "b) I need people to see it’s the right move. I overexplain, build the case, manage perceptions — and get defensive when challenged. The commitment waits on agreement.", "c) I create conditions and conversations and wait for things to align — staying active enough to feel directed, without making the actual commitment."]}, {"e": "entry.437834357", "o": ["a) I move on it — within what I can actually affect — and enjoy the doing.", "b) I push hard, sometimes past the point of helpful, to make sure it happens.", "c) I think about it, talk about it, and wait for a right moment that often does not come."]}, {"e": "entry.146033722", "o": ["a) I notice it, let it land, take a real pause.", "b) I am already on the next thing — pausing feels uncomfortable.", "c) I underplay it; I am not sure it counts."]}, {"e": "entry.1941322070", "o": ["a) I take the step; some fear is present and not in the driver’s seat.", "b) I commit and over-prepare and over-deliver to make sure.", "c) I find reasons it is not the right moment or not really for me."]}, {"e": "entry.1645116334", "o": ["a) There is a real felt pull — something that matters to me and I am genuinely moving toward.", "b) I am busy and effective, but if I am honest I am not sure it is really mine — I am producing what the situation asks for.", "c) The longer horizon feels vague or slightly threatening — I keep busy with what is immediately in front of me."]}]} };
 
 const quiz = document.getElementById("quiz"), qIntro = document.getElementById("q-intro"), qItem = document.getElementById("q-item");
-let qi = 0, given = Array(20).fill(null), started = false, finished = false, person = "";
+let qi = 0, given = Array(20).fill(null), started = false, finished = false, person = "", lastName = "", mailTo = "", wantsUpdates = false;
 const orders = Q.map(()=>{ const o = ["a","b","c"]; if (CONFIG.shuffleOptions) for (let k=2;k>0;k--){ const r = Math.floor(Math.random()*(k+1)); [o[k],o[r]] = [o[r],o[k]]; } return o; });
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const today = () => new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
 
 function showItem(){
@@ -895,13 +920,21 @@ function showItem(){
   h.focus({preventScroll:true}); window.scrollTo({top:0, behavior:"auto"});
 }
 document.getElementById("q-start").addEventListener("submit", e=>{
-  e.preventDefault(); person = document.getElementById("q-name").value.trim();
+  e.preventDefault();
+  const f = id => document.getElementById(id), err = f("q-err");
+  const first = f("q-name").value.trim(), last = f("q-last").value.trim(), mail = f("q-email").value.trim();
+  const bad = !first ? ["q-name","Please add your first name."] : !last ? ["q-last","Please add your last name."] : !EMAIL_RE.test(mail) ? ["q-email","Please add an email address we can send your compass to."] : null;
+  if (bad){ err.textContent = bad[1]; err.hidden = false; f(bad[0]).focus(); return; }
+  err.hidden = true; person = first; lastName = last; mailTo = mail; wantsUpdates = f("q-updates").checked;
   started = true; qIntro.hidden = true; qItem.hidden = false; showItem();
 });
 document.getElementById("q-opts").addEventListener("click", e=>{
   const b = e.target.closest("button"); if (!b) return;
   given[qi] = b.dataset.l;
-  if (qi < 19){ qi++; showItem(); } else finish();
+  if (qi < 19){ qi++; showItem(); return; }
+  // a pause while the compass is drawn, so the result doesn't arrive abruptly
+  qItem.hidden = true; document.getElementById("q-wait").hidden = false; window.scrollTo({top:0, behavior:"auto"});
+  setTimeout(finish, matchMedia("(prefers-reduced-motion: reduce)").matches ? 900 : 3200);
 });
 document.getElementById("q-back").addEventListener("click", ()=>{ if (qi>0){ qi--; showItem(); } });
 
@@ -916,6 +949,7 @@ function finish(fromLink){
   finished = true; setWho(); render(); syncEditor(); saveLink();
   quiz.hidden = true; document.getElementById("envelope").hidden = false; window.scrollTo({top:0, behavior:"auto"});
   if (!fromLink && CONFIG.sendToGoogleForm) sendToForm();
+  if (!fromLink && mailTo && window.sendCompass) window.sendCompass(mailTo, wantsUpdates, true);
 }
 // records the answers in the existing Google Form, so they keep arriving where they do today
 function sendToForm(){
@@ -935,27 +969,33 @@ function sendToForm(){
   list.innerHTML = live.map(([t,u])=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${t}</a>`).join("");
   document.getElementById("waynote").hidden = live.length > 0;
 })();
-// "Send my compass to my inbox"
+// "Send my compass to my inbox": sent automatically when the questionnaire is finished; the box lets people resend or use another address
 (function(){
   const form = document.getElementById("send"); if (!/^https:\/\//.test(CONFIG.sendCardEndpoint)) return;
   form.hidden = false;
-  const email = document.getElementById("send-email"), btn = document.getElementById("send-btn"), msg = document.getElementById("send-msg");
+  const email = document.getElementById("send-email"), btn = document.getElementById("send-btn"), msg = document.getElementById("send-msg"), upd = document.getElementById("send-updates");
   const say = (t, bad) => { msg.textContent = t; msg.hidden = false; msg.classList.toggle("bad", !!bad); };
-  form.addEventListener("submit", async e=>{
-    e.preventDefault();
-    const v = email.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){ say("Add an email address we can send it to.", true); email.focus(); return; }
+  async function sendCompass(to, updates, auto){
+    email.value = to; upd.checked = !!updates;
     btn.disabled = true; btn.textContent = "Sending…"; msg.hidden = true;
-    const body = JSON.stringify({name: person, email: v, answers: answers.join(""), updates: document.getElementById("send-updates").checked});
+    const body = JSON.stringify({name: person, last: lastName, email: to, answers: answers.join(""), updates: !!updates});
     try {
       // text/plain keeps this a simple request, which the Google script accepts from any page
       const r = await fetch(CONFIG.sendCardEndpoint, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body});
       let ok = r.ok; try { const j = await r.json(); ok = j.ok === true; } catch(_){}
       if (!ok) throw new Error();
-      say("Sent to " + v + ". It can take a minute; check spam if it doesn't arrive."); btn.textContent = "Sent"; 
+      say((auto ? "Your compass is on its way to " : "Sent to ") + to + ". It can take a minute; check spam if it doesn't arrive.");
+      btn.textContent = "Send again"; btn.disabled = false;
     } catch(err){
       say("That didn't go through. Try again, or copy the link to your compass above.", true); btn.disabled = false; btn.textContent = "Send it";
     }
+  }
+  window.sendCompass = sendCompass;
+  form.addEventListener("submit", e=>{
+    e.preventDefault();
+    const v = email.value.trim();
+    if (!EMAIL_RE.test(v)){ say("Add an email address we can send it to.", true); email.focus(); return; }
+    sendCompass(v, upd.checked, false);
   });
 })();
 document.getElementById("copy-mine").addEventListener("click", ()=>copy(location.href, "Link to your compass copied. Keep it to come back to your result.", document.getElementById("toast-top")));
