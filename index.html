@@ -1,0 +1,916 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Five Foundations Mirror</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&display=swap">
+<style>
+/* Layout: a received card (tap to open) → the compass (five dials in Mirko's layout, Advancing in the middle, stepped through with arrows: left = avoiding, top = aligned, right = controlling) → one or two foundation cards (the ones to work on) with a reveal → practice rhythm → answer editor. */
+/* Palette from casparleadership.com: teal #006867 (aligned), stone #6E6155 (avoiding, left), reddish brown #95463A (controlling, right). Neutrals biased warm toward the stone. */
+:root{
+  --paper:#FAF8F5; --paper-2:#F1EDE7; --ink:#1F1B18; --ink-2:#4A433D; --mute:#857A70; --line:#DED8CF;
+  --sky:#006867; --sky-soft:#DCEBEA; --earth:#95463A; --earth-soft:#F3E2DE; --away:#6E6155; --away-soft:#ECE7E1;
+  --card:#FFFFFF; --shadow:0 20px 50px -20px rgba(31,27,24,.3);
+  --display:"Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --body:"Newsreader", Georgia, "Times New Roman", serif;
+  --pocket:#EFEBE4;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#141210; --paper-2:#1E1B18; --ink:#FAF8F5; --ink-2:#D2CAC0; --mute:#9A8F84; --line:#342F2A;
+  --sky:#5DBAB6; --sky-soft:#12302F; --earth:#DD9082; --earth-soft:#3A211C; --away:#B9AC9C; --away-soft:#29241F;
+  --card:#1A1714; --pocket:#2A2521; --shadow:0 20px 50px -20px rgba(0,0,0,.8); color-scheme:dark } }
+:root[data-theme="dark"]{
+  --paper:#141210; --paper-2:#1E1B18; --ink:#FAF8F5; --ink-2:#D2CAC0; --mute:#9A8F84; --line:#342F2A;
+  --sky:#5DBAB6; --sky-soft:#12302F; --earth:#DD9082; --earth-soft:#3A211C; --away:#B9AC9C; --away-soft:#29241F;
+  --card:#1A1714; --pocket:#2A2521; --shadow:0 20px 50px -20px rgba(0,0,0,.8); color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 64px}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3,.disp{font-family:var(--display);font-weight:500;letter-spacing:-0.01em;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:inherit}
+.eyebrow{font-family:var(--display);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.btn{display:inline-block;font-family:var(--display);font-weight:700;font-size:15px;background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:4px;text-decoration:none;border:0;cursor:pointer;line-height:1.1}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.toast{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-size:14px;font-weight:600;background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:4px;max-width:100%;overflow-wrap:anywhere}
+.toast::before{content:"✓";font-weight:800}
+
+.proto{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line);font-family:var(--display);font-size:13px;color:var(--ink-2)}
+.proto b{font-weight:700;color:var(--ink)}
+.proto .tag{background:var(--sky-soft);color:var(--sky);padding:2px 8px;border-radius:3px;font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+
+/* ---------- the received card: a letter in a paper pocket, on a brush stroke ---------- */
+.envelope{position:relative;display:grid;justify-items:center;gap:22px;padding-block:210px 48px;overflow-x:clip}
+.brush{position:absolute;left:50%;bottom:96px;width:max(680px,100%);transform:translateX(-50%);height:auto;pointer-events:none}
+.received{position:relative;width:min(100%,340px);max-width:100%;aspect-ratio:340/470;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit;display:block}
+.letter{position:absolute;left:7%;right:7%;top:0;height:64%;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:18px 16px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.letter h1{font-family:var(--display);font-size:34px;line-height:1;font-weight:600;letter-spacing:-0.01em}
+.letter .for{font-size:15px;line-height:1.35;color:var(--ink-2);margin-top:6px}
+.letter .for b{font-weight:600;color:var(--ink)}
+.pocket-wrap{position:absolute;inset:25% 0 0 0;filter:drop-shadow(0 18px 22px rgba(31,27,24,.24))}
+.pocket{position:absolute;inset:0;background:var(--pocket);border-radius:4px 4px 6px 6px;display:grid;place-items:center;
+  -webkit-mask:radial-gradient(ellipse 40% 76px at 50% 0, transparent 99%, #000 100%);mask:radial-gradient(ellipse 40% 76px at 50% 0, transparent 99%, #000 100%)}
+.pocket::after{content:"";position:absolute;left:0;right:0;bottom:8%;border-top:1px solid var(--line)}
+.pocket .rose{width:150px;height:auto;margin-top:40px}
+.pocket .tap{position:absolute;left:0;right:0;bottom:13%;text-align:center;font-family:var(--display);font-size:16px;font-weight:600;color:var(--sky)}
+.env-sub{position:relative;font-size:17px;color:var(--ink-2);max-width:26em;text-align:center}
+.received:hover .letter{transform:translateY(-10px)}
+.received.opening{outline:none}
+@media (max-width:760px){ .envelope{padding-block:170px 40px} }
+/* the needle is drawn upright and turned to its reading, so it can swing there */
+.needle{transform-box:view-box;transform-origin:200px 196px;transform:rotate(var(--deg))}
+@media (prefers-reduced-motion:no-preference){
+  /* opening: the letter lifts out, the pocket and brush let go, the whole scene fades, then the page arrives in steps */
+  .letter{transition:transform .9s cubic-bezier(.22,1,.36,1), box-shadow .9s ease}
+  .pocket-wrap{transition:transform .9s cubic-bezier(.22,1,.36,1) .12s, opacity .55s ease .3s}
+  .brush,.env-sub{transition:opacity .5s ease .1s}
+  .envelope{transition:opacity .4s ease}
+  .received.opening .letter{transform:translateY(-42%) scale(1.04);box-shadow:var(--shadow)}
+  .received.opening .pocket-wrap{transform:translateY(48px);opacity:0}
+  .envelope.opening .brush,.envelope.opening .env-sub{opacity:0}
+  .envelope.leaving{opacity:0}
+  .profile.show > *{animation:rise .8s cubic-bezier(.22,1,.36,1) both}
+  .profile.show > :nth-child(2){animation-delay:.09s}
+  .profile.show > :nth-child(3){animation-delay:.18s}
+  .profile.show > :nth-child(4){animation-delay:.27s}
+  .profile.show > :nth-child(n+5){animation-delay:.36s}
+  @keyframes rise{from{opacity:0;transform:translateY(22px)}}
+  /* like a clock hand: starts neutral (upright), then ticks to its reading one step per situation, while the arc grows behind it */
+  .needle.tick{animation:swing calc(var(--n) * 1s) steps(var(--n), end) .8s both}
+  @keyframes swing{from{transform:rotate(0deg)}}
+  .fillarc{stroke-dasharray:1;animation:draw calc(var(--n) * 1s) steps(var(--n), end) .8s both}
+  @keyframes draw{from{stroke-dashoffset:1}}
+}
+
+/* ---------- profile ---------- */
+.pro-head{padding-block:40px 20px}
+.pro-head .who{font-size:16px;color:var(--mute);font-family:var(--display);font-weight:600}
+.pro-head .remind{font-size:17px;line-height:1.5;color:var(--ink-2);max-width:38em;margin-top:18px}
+.title{font-size:clamp(40px,6.4vw,76px);line-height:.95;font-weight:600;font-variation-settings:"opsz" 96;margin-top:10px}
+.title em{font-style:normal}
+.title em.a{color:var(--sky)} .title em.b{color:var(--earth)} .title em.c{color:var(--away)} .title em.x{color:var(--ink-2)}
+
+.summary{display:grid;grid-template-columns:minmax(0,440px) 1fr;gap:44px;align-items:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:32px;margin-top:28px}
+.summary > div{min-width:0}
+.map{width:100%;max-width:440px;aspect-ratio:400/352;display:block;margin-top:6px}
+.ctop{display:grid;gap:10px}
+.ckey{margin:0;display:flex;justify-content:space-between;font-family:var(--display);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.ckey .c{color:var(--away)} .ckey .a{color:var(--sky)} .ckey .b{color:var(--earth)}
+.cexp{margin:0;font-size:15.5px;line-height:1.45;color:var(--ink-2)}
+.ccap{min-width:0;font-family:var(--display);border-top:1px solid var(--line);padding-top:12px}
+.ccap b{display:block;font-family:var(--display);font-size:22px;font-weight:600;line-height:1.15}
+.ccap b.a{color:var(--sky)} .ccap b.b{color:var(--earth)} .ccap b.c{color:var(--away)} .ccap b.x{color:var(--ink-2)}
+.ccap span{display:block;font-size:13.5px;font-weight:600;color:var(--ink-2);margin-top:2px}
+.dial{cursor:pointer;outline:none}
+.dial .halo{fill:transparent;transition:fill .2s ease}
+.dial:hover .halo{fill:var(--paper-2)}
+.dial.sel .halo{fill:var(--paper-2);stroke:var(--line);stroke-width:1.5}
+.dial:focus-visible .halo{stroke:var(--sky);stroke-width:2.5}
+.map text.dn{font-size:10.5px;letter-spacing:.12em;fill:var(--ink-2)}
+.dial.sel text.dn{fill:var(--ink)}
+.map text.edge{font-size:8.5px;letter-spacing:.14em;fill:var(--sky)}
+svg text{font-family:var(--display);font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;fill:var(--ink)}
+svg text.sub{font-size:9.5px;fill:var(--mute);letter-spacing:.08em;font-weight:700}
+svg text.sub.edge{fill:var(--sky)}
+svg text.axis{font-family:var(--display);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;fill:var(--mute)}
+svg text.axis.c{fill:var(--away)} svg text.axis.b{fill:var(--earth)} svg text.axis.a{fill:var(--sky)}
+.map .ghost{stroke:var(--line);fill:none}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-family:var(--display);font-size:12.5px;font-weight:600;color:var(--ink-2);margin-top:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1.5px solid currentColor}
+.legend .a i{background:var(--sky);color:var(--sky)} .legend .b i{background:var(--earth);color:var(--earth)} .legend .c i{color:var(--away);border-style:dashed}
+.hand{font-family:var(--display);font-size:24px;font-weight:600;line-height:1.1;color:var(--sky)}
+.shape h2{font-size:clamp(26px,3.4vw,36px);font-weight:600;line-height:1.05}
+.shape h2 span.a{color:var(--sky)} .shape h2 span.b{color:var(--earth)} .shape h2 span.c{color:var(--away)} .shape h2 span.x{color:var(--ink-2)}
+.axis-row{display:flex;justify-content:space-between;font-family:var(--display);font-size:15px;font-weight:600;line-height:1.2;margin-top:18px}
+.axis-row .c{color:var(--away)} .axis-row .a{color:var(--sky)} .axis-row .b{color:var(--earth)}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:6px;background:var(--paper-2)}
+.bar i{display:block;height:100%}
+.bar i.a{background:var(--sky)} .bar i.b{background:var(--earth)} .bar i.c{background:var(--away)}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:12px}
+.count{min-width:0}
+.count .n{font-family:var(--display);font-size:26px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.count .l{font-family:var(--display);font-size:13px;font-weight:700;margin-top:2px}
+.count .s{font-size:13.5px;color:var(--mute);font-style:italic;line-height:1.3}
+.count.a .n{color:var(--sky)} .count.b .n{color:var(--earth)} .count.c .n{color:var(--away)}
+.count.a{text-align:center} .count.b{text-align:right}
+.shape p.t{margin-top:18px;font-size:17.5px;color:var(--ink-2)}
+
+/* results at a glance */
+.glance-wrap{margin-top:26px}
+.glance{list-style:none;margin:10px 0 0;padding:0;display:grid;border-top:1px solid var(--line)}
+.glance li{display:grid;grid-template-columns:130px 1fr auto 1fr;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-family:var(--display);font-size:15px}
+.glance li b{font-weight:800;letter-spacing:.08em;font-size:12.5px;padding-left:12px;border-left:4px solid var(--line)}
+.glance li.a b{border-color:var(--sky)} .glance li.b b{border-color:var(--earth)} .glance li.c b{border-color:var(--away)} .glance li.x b{border-color:var(--ink-2)}
+.glance li span{color:var(--ink-2);font-weight:500;min-width:0}
+.glance li i{color:var(--mute);font-style:normal}
+.glance li .r{font-weight:700}
+.glance li.a .r{color:var(--sky)} .glance li.b .r{color:var(--earth)} .glance li.c .r{color:var(--away)} .glance li.x .r{color:var(--ink-2)}
+.gloss{margin-top:18px;border:1px solid var(--line);border-radius:6px;padding:14px 18px;background:var(--card)}
+.gloss summary{cursor:pointer;font-family:var(--display);font-weight:600;font-size:16px}
+.gloss p{font-size:15.5px;color:var(--ink-2);margin-top:10px;max-width:44em}
+.gloss dl{margin:12px 0 0;display:grid;gap:8px}
+.gloss dl div{display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:15px}
+.gloss dt{font-family:var(--display);font-weight:700;color:var(--ink)}
+.gloss dt.a{color:var(--sky)} .gloss dt.b{color:var(--earth)} .gloss dt.c{color:var(--away)}
+.gloss dd{margin:0;color:var(--ink-2)}
+
+/* ---------- foundation cards ---------- */
+.sec-title{display:flex;justify-content:space-between;align-items:end;gap:16px;padding-block:40px 18px}
+.sec-title h2{font-size:clamp(26px,3.4vw,36px);font-weight:600}
+.sec-title p{font-size:16px;color:var(--mute);max-width:30em}
+.cards{display:grid;grid-template-columns:1fr;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px;display:grid;grid-template-columns:1fr;gap:16px 32px;min-width:0;align-items:start}
+.card.open{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.card.begin{box-shadow:var(--shadow);border-color:var(--sky)}
+.card .sum{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card h3{font-size:30px;font-weight:600;line-height:1}
+.card .ess{font-size:14.5px;color:var(--mute);font-style:italic;margin-top:4px}
+.card .chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--display);font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border-radius:3px;line-height:1.3}
+.chip.a{background:var(--sky-soft);color:var(--sky)} .chip.b{background:var(--earth-soft);color:var(--earth)} .chip.c{background:var(--away-soft);color:var(--away)}
+.chip.x{background:linear-gradient(90deg,var(--away-soft) 50%,var(--earth-soft) 50%);color:var(--ink-2)}
+.chip.edge{background:var(--sky);color:var(--paper)}
+.dots{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid currentColor;display:inline-block;flex:none}
+.dots i.a, .cl i.a{background:var(--sky);color:var(--sky)} .dots i.b, .cl i.b{background:var(--earth);color:var(--earth)} .dots i.c, .cl i.c{background:transparent;color:var(--away);border-style:dashed}
+.dots small{font-family:var(--display);font-size:11px;color:var(--mute);margin-left:6px;letter-spacing:.06em;text-transform:uppercase}
+.voice{font-size:25px;line-height:1.2;font-style:italic;font-weight:400;font-variation-settings:"opsz" 36;text-wrap:balance}
+.voice.a{color:var(--sky)} .voice.b{color:var(--earth)} .voice.c{color:var(--away)} .voice.x{color:var(--ink-2)}
+.voice.sm{font-size:19px}
+.hook{font-size:17px;color:var(--ink);line-height:1.45}
+.reveal{align-self:flex-start;font-family:var(--display);font-weight:700;font-size:14px;background:none;border:0;padding:0;color:var(--sky);cursor:pointer;display:flex;align-items:center;gap:8px}
+.reveal::before{content:"+";width:20px;height:20px;border:1.5px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:14px}
+.reveal[aria-expanded="true"]::before{content:"–"}
+.more{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:14px;min-width:0}
+.card.open .more{border-top:0;border-left:1px solid var(--line);padding-top:0;padding-left:28px}
+.blk{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:start}
+.blk .k{font-family:var(--display);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:700;padding-top:5px}
+.blk p{font-size:16.5px;line-height:1.5;color:var(--ink)}
+.blk.q p{font-style:italic;font-size:18px}
+.cl{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:16px;line-height:1.4}
+.cl b{font-family:var(--display);font-weight:600;font-size:14px;display:block;color:var(--ink-2)}
+.cl span{display:block}
+.cl i{width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;display:inline-block;margin-right:7px}
+.coach{font-family:var(--display);font-size:12.5px;color:var(--mute);line-height:1.4}
+
+/* ---------- practice ---------- */
+.path{margin-top:40px;background:var(--paper-2);border-radius:8px;padding:28px}
+.path .grid{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.path .grid > div{min-width:0}
+.always{font-family:var(--display);font-size:clamp(22px,3vw,30px);font-weight:500;line-height:1.15;letter-spacing:-0.01em}
+.always span{display:block;color:var(--sky)}
+.path .p2{margin-top:16px;color:var(--ink-2);font-size:17px}
+.steps{display:grid;gap:14px}
+.step b{font-family:var(--display);font-weight:600;display:block;font-size:17px}
+.step p{font-size:16px;color:var(--ink-2)}
+.step small{display:block;font-family:var(--display);font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sky)}
+.further{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}
+.further h3{font-size:22px;font-weight:600}
+.further small{display:block;font-family:var(--display);font-size:12.5px;font-weight:600;color:var(--mute);margin-top:2px}
+.further p{font-size:16px;color:var(--ink-2);margin-top:8px;max-width:40em}
+.further{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.further > div{min-width:0}
+.reg{display:grid;gap:12px}
+.reg label{display:grid;gap:4px;font-family:var(--display);font-size:13px;font-weight:700;color:var(--ink-2)}
+.reg label em{font-style:normal;font-weight:500;color:var(--mute)}
+.reg input[type=text],.reg input[type=email],.reg textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:10px 12px;width:100%}
+.reg input:focus-visible,.reg textarea:focus-visible{outline:3px solid var(--sky);outline-offset:1px;border-color:var(--sky)}
+.reg textarea{min-height:76px;resize:vertical}
+.reg .check{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px;line-height:1.4}
+.reg .check input{margin-top:3px;accent-color:var(--sky)}
+.reg .err{font-family:var(--display);font-size:13px;font-weight:600;color:var(--earth)}
+.reg-done{border:1.5px solid var(--sky);border-radius:6px;padding:16px 18px;background:var(--card)}
+.reg-done b{font-family:var(--display);font-weight:600;font-size:18px;display:block}
+.reg-done p{margin-top:6px}
+.reg-done small{margin-top:8px}
+.pro-head .actions{margin-top:20px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+
+/* ---------- editor ---------- */
+details.editor{border-top:1px solid var(--line);padding-block:28px;margin-top:40px}
+details.editor summary{cursor:pointer;font-family:var(--display);font-weight:600;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px}
+details.editor summary::before{content:"+";font-weight:400;width:22px;height:22px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:16px}
+details[open].editor summary::before{content:"–"}
+.edgrid{display:grid;gap:10px;margin-top:20px}
+.edgroup{font-family:var(--display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:700;margin-top:14px}
+.item{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;font-size:15.5px}
+.item > div{min-width:0}
+.item .qn{font-family:var(--display);font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+.item .qt{color:var(--ink-2);margin-bottom:6px}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opts button{font-family:var(--display);font-size:13px;font-weight:600;border:1.5px solid var(--line);background:transparent;color:var(--ink-2);padding:6px 10px;border-radius:3px;cursor:pointer;text-align:left;max-width:100%}
+.opts button[aria-pressed="true"].a{border-color:var(--sky);color:var(--sky);background:var(--sky-soft)}
+.opts button[aria-pressed="true"].b{border-color:var(--earth);color:var(--earth);background:var(--earth-soft)}
+.opts button[aria-pressed="true"].c{border-color:var(--away);color:var(--ink);background:var(--away-soft)}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.presets button{font-family:var(--display);font-size:13px;font-weight:600;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:3px;cursor:pointer}
+
+footer{border-top:1px solid var(--line);padding-top:22px;margin-top:32px;font-size:14.5px;color:var(--mute);display:grid;grid-template-columns:1fr 1fr;gap:24px}
+footer b{color:var(--ink-2);font-weight:600}
+
+@media (max-width:760px){
+  .pro-head{padding-block:28px 12px}
+  .summary{grid-template-columns:1fr;gap:22px}
+  .card.open{grid-template-columns:1fr}
+  .card.open .more{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:14px}
+  .path .grid{grid-template-columns:1fr}
+  .further{grid-template-columns:1fr;gap:20px}
+  .blk{grid-template-columns:1fr;gap:4px}
+  .glance li{grid-template-columns:1fr;gap:3px}
+  .glance li i{display:none}
+  .gloss dl div{grid-template-columns:1fr;gap:2px}
+  .count .s{display:none}
+  footer{grid-template-columns:1fr}
+  .sec-title{flex-direction:column;align-items:flex-start}
+}
+[hidden]{display:none!important}
+/* ---------- the questionnaire ---------- */
+.quiz{max-width:720px;margin:0 auto;padding-block:clamp(28px,7vh,80px) 60px;display:grid}
+.q-intro{display:grid;gap:18px}
+.q-intro h1{font-size:clamp(34px,6vw,56px);line-height:1;font-weight:600}
+.q-lede{font-size:20px;color:var(--ink-2);max-width:34em}
+.q-how{margin:0;padding:0;list-style:none;display:grid;gap:10px;border-top:1px solid var(--line);padding-top:18px}
+.q-how li{font-size:17px;color:var(--ink-2)} .q-how b{color:var(--ink);font-weight:600}
+#q-start{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:6px}
+#q-start label{display:grid;gap:5px;font-family:var(--display);font-size:13px;font-weight:700;color:var(--ink-2);flex:1 1 220px;max-width:320px}
+#q-start input{font:inherit;font-size:17px;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:6px;padding:10px 12px;width:100%}
+#q-start input:focus{outline:none;border-color:var(--sky)}
+.q-item{display:grid;gap:22px}
+.q-top{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;font-family:var(--display);font-size:13px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+.q-bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden} .q-bar i{display:block;height:100%;background:var(--sky);transition:width .3s ease}
+.q-item h2{font-size:clamp(24px,3.6vw,34px);line-height:1.15;font-weight:600;outline:none}
+.q-opts{display:grid;gap:10px}
+.q-opts button{font:inherit;font-size:18px;line-height:1.4;text-align:left;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:16px 18px;cursor:pointer}
+.q-opts button:hover{border-color:var(--ink)}
+.q-opts button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.q-opts button[aria-pressed="true"]{border-color:var(--sky);background:var(--sky-soft)}
+.q-back{justify-self:start;font-family:var(--display);font-size:14px;font-weight:600;background:none;border:0;color:var(--mute);cursor:pointer;padding:6px 0}
+.q-back:hover{color:var(--ink)}
+.ways{display:grid;gap:12px;align-content:start}
+.waylist{display:grid;gap:8px;justify-items:start}
+.waynote{font-size:16px;color:var(--ink-2)}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="brushfx" x="-5%" y="-30%" width="110%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.011 0.16" numOctaves="3" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs></svg>
+<div class="wrap">
+
+  <!-- 0. the questionnaire: Draft v5.2, one prompt per screen -->
+  <section class="quiz" id="quiz">
+    <div class="q-intro" id="q-intro">
+      <span class="eyebrow">Five Foundations · a self-diagnostic mirror</span>
+      <h1>How do you lead when it gets hard?</h1>
+      <p class="q-lede">Twenty prompts, about six minutes. At the end you get your compass: how your five foundations (Open, Grounded, Connected, Directed, Advancing) responded under pressure, and the one or two worth working with.</p>
+      <ul class="q-how">
+        <li><b>Bring real situations.</b> For each prompt, answer from a recent moment that fits it. What was actually true, not how you respond at your best.</li>
+        <li><b>Trust the first response.</b> Pick the option that lands first.</li>
+        <li><b>A mirror, not a measurement.</b> No score and no type. It shows a pattern you can work with.</li>
+      </ul>
+      <form id="q-start" novalidate>
+        <label for="q-name">Your first name<input type="text" id="q-name" autocomplete="given-name" maxlength="40"></label>
+        <button class="btn" type="submit">Start</button>
+      </form>
+    </div>
+    <div class="q-item" id="q-item" hidden>
+      <div class="q-top"><span id="q-count">1 of 20</span><div class="q-bar" aria-hidden="true"><i id="q-fill"></i></div></div>
+      <h2 id="q-prompt" tabindex="-1"></h2>
+      <div class="q-opts" id="q-opts" role="group" aria-labelledby="q-prompt"></div>
+      <button class="q-back" type="button" id="q-back">← Back</button>
+    </div>
+  </section>
+
+  <!-- 1. the received card -->
+  <section class="envelope" id="envelope" hidden>
+    <svg class="brush" viewBox="0 0 1000 300" aria-hidden="true"><path filter="url(#brushfx)" d="M -30 232 C 170 176, 300 276, 500 252 C 700 228, 830 122, 746 78 C 664 36, 618 152, 722 212 C 806 258, 900 240, 1030 188" fill="none" stroke="var(--earth)" stroke-width="56" stroke-linecap="round"/></svg>
+    <button class="received" id="received" type="button" aria-label="Open your compass">
+      <span class="letter">
+        <span class="eyebrow">Five Foundations</span>
+        <h1>Your compass is ready.</h1>
+        <span class="for">For <b id="env-name">You</b><br><span id="env-date"></span></span>
+      </span>
+      <span class="pocket-wrap"><span class="pocket">
+        <svg class="rose" id="rose" viewBox="0 -8 400 244" aria-hidden="true"></svg>
+        <span class="tap">tap to open →</span>
+      </span></span>
+    </button>
+  </section>
+
+  <!-- 2. the profile -->
+  <section class="profile" id="profile" hidden>
+    <header class="pro-head">
+      <p class="who"><span id="who-name">You</span> · <span id="who-date"></span></p>
+      <h1 class="title" id="title"></h1>
+      <p class="remind">This compass is drawn from your twenty answers. Each answer came from a real situation, so it shows how your five foundations responded under pressure, not how you respond at your best. A needle pointing up means you stayed aligned. Tipping left means you avoided. Tipping right means you controlled. There is no score. Look for the one or two foundations that tip furthest: that is where to work.</p>
+      <div class="actions">
+        <button class="btn ghost" type="button" id="copy-mine">Copy the link to my compass</button>
+        <button class="btn ghost" type="button" id="invite-top">Invite someone to take the mirror</button>
+        <span class="toast" id="toast-top" role="status" aria-live="polite" hidden></span>
+      </div>
+    </header>
+    <div class="summary">
+      <div>
+        <div class="ctop">
+          <p class="ckey"><span class="c">← Avoiding</span><span class="a">↑ Aligned</span><span class="b">Controlling →</span></p>
+          <p class="cexp">Each dial is one foundation. The needle stays up where you answered aligned, tips left where you avoided and right where you controlled. Tap a dial to read it.</p>
+          <div class="ccap" aria-live="polite"><b id="cc-name"></b><span id="cc-sub"></span></div>
+        </div>
+        <svg class="map" viewBox="0 0 400 352" aria-label="Your compass: five foundations, Advancing in the middle" id="map"><g id="nodes"></g></svg>
+      </div>
+      <div class="shape">
+        <div class="hand">The compass</div>
+        <h2 id="shape-h" style="margin-top:4px"></h2>
+        <div class="axis-row"><span class="c">← Avoiding</span><span class="a">Aligned</span><span class="b">Controlling →</span></div>
+        <div class="bar" id="bar"></div>
+        <div class="counts">
+          <div class="count c"><div class="n" id="n-c">0</div><div class="l">Avoiding</div><div class="s">avoiding, dissociating, withdrawing, drifting, delaying</div></div>
+          <div class="count a"><div class="n" id="n-a">0</div><div class="l">Aligned</div><div class="s">curious, grounded, authentic, directed, engaged</div></div>
+          <div class="count b"><div class="n" id="n-b">0</div><div class="l">Controlling</div><div class="s">overthinking, resisting, pleasing, shoulding, forcing</div></div>
+        </div>
+        <p class="t" id="shape-t"></p>
+      </div>
+    </div>
+
+    <div class="glance-wrap">
+      <div class="eyebrow">What to work on</div>
+      <ul class="glance" id="glance"></ul>
+    </div>
+
+    <details class="gloss">
+      <summary>How to read the compass</summary>
+      <p>The compass shows all five foundations at once, with Advancing in the middle. Tap a dial to read it. It opens on your edge: the foundation with the fewest aligned responses. Each foundation has four prompts. A mark running left counts your avoiding responses and a mark running right counts your controlling responses, one step per situation. The dot at the top is aligned, and it is largest when all four responses were aligned. The needle tips toward the pole you chose more often. Two needles mean both poles appeared.</p>
+      <dl>
+        <div><dt class="a">Aligned · top</dt><dd>The foundation was available in that situation: curious, grounded, authentic, directed or engaged.</dd></div>
+        <div><dt class="c">Avoiding · left</dt><dd>The neglecting pole. It can show as avoiding, dissociating, withdrawing, drifting or delaying.</dd></div>
+        <div><dt class="b">Controlling · right</dt><dd>The clinging pole. It can show as overthinking, resisting, pleasing, shoulding or forcing.</dd></div>
+        <div><dt>Shadow</dt><dd>Three of the four responses were aligned and one sat at a pole.</dd></div>
+        <div><dt>Bouncing</dt><dd>Both poles appeared across the four situations. With two of each, both strategies appeared equally.</dd></div>
+      </dl>
+      <p>The counts describe which responses you selected across four prompts. They do not measure how intense an experience is, how stable it is over time, or a developmental stage. Mixed answers within a foundation are not noise. They often show a foundation that depends on the situation, or one in transition.</p>
+    </details>
+
+    <!-- 3. the one or two foundations to work on -->
+    <div class="sec-title">
+      <h2 id="cards-h">Where to work.</h2>
+      <p>Each card shows the four situations and an inner voice you may recognise. Open a card to see where the pattern showed up and what to try.</p>
+    </div>
+    <div class="cards" id="cards"></div>
+
+    <!-- 4. practice -->
+    <div class="path" id="path">
+      <div class="grid">
+        <div>
+          <div class="eyebrow">What is always available</div>
+          <p class="always" style="margin-top:12px">Open. Grounded. Connected. Directed. Advancing.<span>Your foundations are already alive. What varies is the form they take.</span></p>
+          <p class="p2">Recognition itself is the move. The mirror does not change you. It widens the field of moments in which a choice is noticeable. Under pressure anyone can get stuck in a contracted state, and the aligned form of the same foundation is one breath away.</p>
+          <p class="p2">Hold it lightly. The signature describes a pattern, not a person. The person reading it is already wider than what it describes.</p>
+        </div>
+        <div>
+          <div class="eyebrow">A practice rhythm matched to your pattern</div>
+          <div class="steps" style="margin-top:12px">
+            <div class="step"><small>Daily</small><b>Recognise</b><p id="step-recognise"></p></div>
+            <div class="step"><small>In the moment</small><b>Choose</b><p id="step-choose"></p></div>
+            <div class="step"><small>Weekly</small><b>Re-author</b><p>One reflective hour on the edge your compass points to, alone or with someone. A coach, a trusted peer or a partner who knows you well will see things you cannot.</p></div>
+            <div class="step"><small>Quarterly</small><b>Re-mirror</b><p>Take the questionnaire again and compare. The signature does shift, sometimes within months, sometimes within years.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="further">
+        <div>
+          <h3>The Core Experience</h3>
+          <small>2.5-day immersive retreat · 10 to 12 participants · followed by peer circles</small>
+          <p>An experiential journey from outer leadership and dialogue to inner leadership, and back to effective action. You practise recognising, regulating and reorienting through the Five Foundations, with other people, on your real challenges.</p>
+          
+          <div class="actions">
+            <button class="btn ghost" type="button" id="invite">Invite someone to take the mirror</button>
+            <span class="toast" id="toast" role="status" aria-live="polite" hidden></span>
+          </div>
+        </div>
+        <div>
+          <div class="ways" id="ways">
+            <div class="eyebrow">Ways to go deeper</div>
+            <div class="waylist" id="waylist"></div>
+            <p class="waynote" id="waynote" hidden>The next dates are being set. Come back to this page, or follow Caspar Leadership, to hear when they open.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <details class="editor" id="editor">
+      <summary>Change my answers</summary>
+      <p style="color:var(--ink-2);font-size:16px;margin-top:10px;max-width:40em">For each prompt, answer from a real recent situation that fits it. Mark the option that lands first. Answer from what was actually true, not from how you respond at your best. The compass redraws as you go.</p>
+      <div class="presets" id="presets" hidden></div>
+      <div class="edgrid" id="edgrid"></div>
+    </details>
+
+    <footer>
+      <p><b>A mirror, not a measurement.</b> These reflections come from twenty answers about recalled situations. They describe a pattern of responses. They are not a diagnosis, a personality type or a developmental stage. The descriptions on each card are possibilities to recognise yourself in, or not.</p>
+      <p>The Five Foundations of Inner Leadership and this questionnaire were developed by Dr. Mirko Caspar, Caspar Leadership. The research the vocabulary draws on supports useful distinctions; it does not validate this questionnaire. Your answers stay with you. Nothing here is scored against other people.</p>
+    </footer>
+  </section>
+</div>
+
+<script>
+// ---------- questionnaire: Draft v5.2, verbatim ----------
+const Q = [
+ ["When I encounter a perspective that strongly contradicts mine:", "I get genuinely curious about how they arrived there.", "I run through every possible counter-argument and worry about getting it wrong.", "I shift the conversation or try to move to a different topic."],
+ ["In the face of real uncertainty about an important decision:", "I sit with not-knowing and let the situation reveal more before I move.", "I keep researching, modelling, asking — I need to be sure before I act.", "I delay, deflect, or hope it resolves itself."],
+ ["When someone tells me I am wrong about something I cared about getting right:", "I take it in, test it, and update if it lands.", "I marshal evidence, replay the conversation, defend the frame.", "I withdraw, and avoid the topic with this person from now on."],
+ ["When I am in a conversation and genuinely don’t know the answer:", "I say so and stay curious about what might emerge.", "I work fast to find my angle — not-knowing in front of others feels uncomfortable.", "I disengage slightly — conversations where I have nothing to offer feel draining."],
+ ["When I have genuine space — an evening free, a quiet morning, an unscheduled stretch of time:", "Something in me actually settles. The body releases a little. Rest is real.", "I am still carrying the same weight. The body stays dense. I sit but I am not resting — I am just not moving.", "I go flat. Not peaceful, not burdened — just not much there. The inner life goes quiet in a way that is not rest."],
+ ["When there is real pressure on me — a sustained demand, a confrontation, an expectation that will not let up:", "I feel it fully and stay present in it. The pressure does not knock me out of contact with myself.", "Outwardly I go still. Inwardly I close. I will not be moved — I wait, endure, outlast. The resistance is total and quiet.", "I am no longer quite there. The pressure continues but I have gone somewhere I no longer register it."],
+ ["When I turn my attention inward and check in with my body:", "I can feel myself here — breath, weight, sensation. The body is a place I can inhabit.", "There is a heaviness, a density that has been there a long time. Tension I carry without knowing where to put it.", "I don’t find much when I look inward. I live mostly in my head; the body is largely background."],
+ ["When I face a situation I genuinely cannot change — a loss, a limit, a fixed reality:", "I find my way to what is. Not always quickly, but peace with reality is possible for me.", "I know I cannot change it and still cannot accept it. A quiet resistance persists. I endure the friction rather than release it.", "It goes somewhere I no longer feel it. Not resolved — just absent."],
+ ["When a colleague is upset and I had something to do with it:", "I stay present, hear them, hold my own perspective without collapsing into theirs.", "I attend to their feelings carefully, often at the expense of what I actually think.", "I create distance — I assume they need space, or I need space."],
+ ["In a meeting where someone says something I disagree with strongly:", "I say it plainly and warmly, in a way they can hear.", "I soften it so it does not really land — or I hold it now and work the relationship afterward to shift their position.", "I stay quiet; I notice the disagreement in myself but it does not come out."],
+ ["When someone asks me to do something I would rather not do:", "I check what is actually true for me, and respond from there.", "I say yes and figure out how to make it work and make sure they are happy.", "I say yes, and then quietly under-deliver or disappear."],
+ ["When I sense I am losing influence or ground in a relationship or group:", "I stay in contact and speak from what is actually true for me.", "I work the situation — I think strategically about how to win them over, how to get them to my position. Or I press harder and defend my ground with force.", "I withdraw — I disengage from the relationship and wait for the field to shift."],
+ ["When I think about what I most want from the next year:", "I have a clear felt sense — not always articulate, but recognisable as mine.", "I know what I should want, what would look right, what others expect.", "I am not sure; it shifts; I would need to think about it."],
+ ["When two real priorities conflict — a project I care about and an obligation someone is counting on:", "I make the choice I can stand behind, even when it is costly.", "I try to do both at high standard and burn the buffer.", "I let it resolve itself — schedules shift, things slip."],
+ ["When I look at my last six months, my major decisions were driven by:", "Values I have explicitly chosen and can name.", "Expectations, standards, shoulds — internal or external.", "Whatever was loudest or most urgent."],
+ ["When I want something significant to happen — a new direction, an opportunity, a change:", "I name what I want, take the direct step, and stay in it.", "I need people to see it’s the right move. I overexplain, build the case, manage perceptions — and get defensive when challenged. The commitment waits on agreement.", "I create conditions and conversations and wait for things to align — staying active enough to feel directed, without making the actual commitment."],
+ ["When I see something that needs doing in my organisation:", "I move on it — within what I can actually affect — and enjoy the doing.", "I push hard, sometimes past the point of helpful, to make sure it happens.", "I think about it, talk about it, and wait for a right moment that often does not come."],
+ ["When I have succeeded at something significant:", "I notice it, let it land, take a real pause.", "I am already on the next thing — pausing feels uncomfortable.", "I underplay it; I am not sure it counts."],
+ ["In the face of an important opportunity that requires me to step up:", "I take the step; some fear is present and not in the driver’s seat.", "I commit and over-prepare and over-deliver to make sure.", "I find reasons it is not the right moment or not really for me."],
+ ["When I think about how I spend my energy and what I am doing it for:", "There is a real felt pull — something that matters to me and I am genuinely moving toward.", "I am busy and effective, but if I am honest I am not sure it is really mine — I am producing what the situation asks for.", "The longer horizon feels vague or slightly threatening — I keep busy with what is immediately in front of me."]
+];
+
+// short observational phrase per item and option, used in "What you answered"
+const ITEMW = [
+ {a:"curious how they got there", b:"running counter-arguments", c:"moving to another topic"},
+ {a:"staying with not-knowing", b:"needing to be sure first", c:"delaying or deflecting"},
+ {a:"taking it in and testing it", b:"defending the frame", c:"withdrawing from the topic"},
+ {a:"saying so and staying curious", b:"working fast to find an angle", c:"disengaging slightly"},
+ {a:"settling; rest was real", b:"still carrying the weight", c:"going flat"},
+ {a:"feeling it and staying present", b:"closing and outlasting", c:"no longer quite there"},
+ {a:"able to feel yourself here", b:"heaviness and carried tension", c:"not finding much; mostly in the head"},
+ {a:"finding your way to what is", b:"unable to accept it", c:"no longer feeling it"},
+ {a:"staying present with your own view intact", b:"attending to their feelings over your own view", c:"creating distance"},
+ {a:"saying it plainly and warmly", b:"softening it, or working the relationship afterwards", c:"staying quiet"},
+ {a:"checking what is true for you", b:"saying yes and making it work", c:"saying yes, then under-delivering"},
+ {a:"staying in contact", b:"working the situation or pressing harder", c:"withdrawing and waiting"},
+ {a:"a clear felt sense that is yours", b:"knowing what you should want", c:"not sure yet"},
+ {a:"making the choice you can stand behind", b:"doing both at a high standard", c:"letting it resolve itself"},
+ {a:"values you chose and can name", b:"expectations and shoulds", c:"whatever was loudest"},
+ {a:"naming it and taking the direct step", b:"building the case and waiting on agreement", c:"creating conditions and waiting"},
+ {a:"moving on it and enjoying the doing", b:"pushing hard, sometimes past helpful", c:"waiting for a right moment"},
+ {a:"letting it land", b:"already on the next thing", c:"not sure it counts"},
+ {a:"taking the step with some fear present", b:"over-preparing and over-delivering", c:"finding reasons it is not for you"},
+ {a:"a real felt pull", b:"busy and effective, not sure it is yours", c:"busy with what is in front of you"}
+];
+
+// Algorithm Brief v2.1, substitution matrix
+const WORDS = {
+  open:      {a:"Curious",   b:"Overthinking", c:"Avoiding",     x:"Overthink-Avoid Bouncing"},
+  grounded:  {a:"Grounded",  b:"Resisting",    c:"Dissociating", x:"Resist-Dissociate Bouncing"},
+  connected: {a:"Authentic", b:"Pleasing",     c:"Withdrawing",  x:"Please-Withdraw Bouncing"},
+  directed:  {a:"Directed",  b:"Shoulding",    c:"Drifting",     x:"Should-Drift Bouncing"},
+  advancing: {a:"Engaged",   b:"Forcing",      c:"Delaying",     x:"Force-Delay Bouncing"}
+};
+
+// Texts: voice = inner voice and feel = possible experience, both from the Vocabulary Map v4.1 (moderate level); q = a question to explore; move = a smaller version of the aligned move.
+const F = [
+ {key:"open", name:"Open", pos:[200,58], ess:"Meeting reality, complexity and uncertainty with curiosity and a willingness to update.",
+  clusters:[["When someone challenged you or said you were wrong",[0,2]],["When there was no settled answer",[1,3]]],
+  t:{
+   a:{voice:"I do not need to know yet. I can explore.", feel:"This may feel spacious and alert, able to stay with not-knowing. You may ask genuine questions, listen to disagreement and update your view.",
+      q:"What did I expect to see here, and what surprised me?", move:"Notice what kept curiosity available, so you can find it again under more pressure."},
+   b:{voice:"I need to be sure before I move.", feel:"This may feel like thoughts that keep returning and are hard to settle. You may research, revisit arguments or look for further assurance, and find it difficult to decide what is enough.",
+      q:"What would I do here if I could not be sure?", move:"let the question sit for one breath before you check again."},
+   c:{voice:"Better not open that up.", feel:"Relief may come from not engaging with the question. You may change the subject, postpone the follow-up or prefer the familiar explanation.",
+      q:"What am I not looking at?", move:"ask one more question before you move on."},
+   x:{voice:"Part of me wants certainty. Part would rather not look.", feel:"Both strategies appeared equally: in some situations a pull to solve the uncertainty, in others a pull to look away.",
+      q:"Which situation made me dig in, and which made me leave? What was different?", move:"name which of the two it is, then take one breath before you act."}
+  }},
+ {key:"grounded", name:"Grounded", pos:[200,378], ess:"Being present in the body and with reality; accepting what is.",
+  clusters:[["When nothing outside was pressing",[0,2]],["When reality pressed in a way you did not want",[1,3]]],
+  t:{
+   a:{voice:"I can accept what is true and still stand for what matters.", feel:"This may feel present and centred, able to stay with reality without bracing against it. You may hold a clear boundary, acknowledge what is, and adjust when adjusting serves.",
+      q:"What helps me stay in contact with myself when the pressure rises?", move:"Notice what kept this steadiness available, so you can find it again under more pressure."},
+   b:{voice:"I do not want this. It has to change.", feel:"This may feel braced against what is, and hard to soften or settle. Around rest and the body it can be less a resistance than a carried tension that is difficult to put down.",
+      q:"What am I holding that I have not been able to put down?", move:"feel your feet on the floor and notice where the tension sits, without trying to release it."},
+   c:{voice:"Better not feel this too closely.", feel:"This may feel flat or muted rather than truly rested. You may keep moving, or explain things to yourself, rather than notice how they feel.",
+      q:"Where am I in my body right now? What is one sensation I can name?", move:"name one sensation: feet, breath, weight."},
+   x:{voice:"Sometimes I fight it. Sometimes I go away.", feel:"Both strategies appeared equally: moments of bracing against what is, and moments of checking out. Neither is quite rest.",
+      q:"What happens just before bracing tips into absence?", move:"name which of the two it is, then feel your feet on the floor for one breath."}
+  }},
+ {key:"connected", name:"Connected", pos:[56,218], ess:"Authentic, caring contact with others while staying true to your own perspective and boundaries.",
+  clusters:[["When someone’s upset or request called on you",[0,2]],["When you disagreed in the moment",[1]],["When your place in a relationship or group was shifting",[3]]],
+  t:{
+   a:{voice:"I can stay connected and still be myself.", feel:"This may feel like warm contact without losing yourself. You may listen, disagree warmly, say your limits and stay in the conversation.",
+      q:"What would I want this person to understand about me right now?", move:"Notice what let you be both honest and caring, so you can find it again under more pressure."},
+   b:{voice:"I should keep them happy.", feel:"This may feel torn between wanting to be liked and being honest. You may say yes too quickly, dilute a disagreement or watch closely how others react.",
+      q:"What is my state, my need, my worry and my wish right now? Can I say one of them out loud?", move:"one truthful sentence about what you actually think."},
+   c:{voice:"Better keep my distance.", feel:"This may feel like being on the sidelines, guarded. You may stay quiet, postpone the difficult conversation or treat distance as the easier option.",
+      q:"What would I say if saying it could not damage anything?", move:"one sentence said out loud to the person it concerns."},
+   x:{voice:"Part of me wants approval. Part wants distance.", feel:"Both strategies appeared equally: in some situations a pressure to please or manage, in others a wish to withdraw.",
+      q:"What did I not say, and to whom?", move:"name which of the two it is, then say one truthful sentence."}
+  }},
+ {key:"directed", name:"Directed", pos:[344,218], ess:"Knowing and choosing an inner direction rooted in values, purpose and intention you own.",
+  clusters:[["What you want from the next year",[0]],["Where shoulds showed up",[1,2]],["Committing to a direction",[3]]],
+  t:{
+   a:{voice:"This is what I choose and can stand behind.", feel:"This may feel like a clear sense of wanting and choice, even with uncertainty. You may name what you intend, prioritise, choose and accept the trade-offs.",
+      q:"Does this still come from wanting, or has it quietly become a should?", move:"Notice what made the choice yours, so you can find it again under more pressure."},
+   b:{voice:"I should be doing this properly.", feel:"This may feel like pressure to do what is right rather than what is yours. You may try to satisfy competing expectations at a high standard.",
+      q:"If I let go of every must and should, what would I want?", move:"ask what you would want here if nobody were watching."},
+   c:{voice:"Maybe things will become clear on their own.", feel:"This may feel like being pulled along by events. You may let schedules and other people set the priorities, or wait for clarity to arrive from outside. Not knowing yet can also be honest exploration.",
+      q:"When did I last feel pulled toward something? What was it?", move:"name one preference, even a small one."},
+   x:{voice:"Sometimes I follow shoulds. Sometimes I wait.", feel:"Both strategies appeared equally: pulled by shoulds in some situations, losing the thread in others.",
+      q:"What is one thing I would still choose if nobody expected it and nothing was urgent?", move:"name which of the two it is, then name one thing you want."}
+  }},
+ {key:"advancing", name:"Advancing", pos:[200,218], ess:"Focused, joyful and sustainable action within what you can influence.",
+  clusters:[["Seeing something that needs doing",[0]],["After a success",[1]],["Facing an opportunity to step up",[2]],["Your energy and what it is for",[3]]],
+  t:{
+   a:{voice:"I can take the next useful step and let go of the outcome.", feel:"This may feel engaged, energetic and in workable flow. You may act within what you can influence, learn, celebrate and recover between efforts.",
+      q:"What is the next step that sits well, and what can I let go of?", move:"Notice what made the doing enjoyable, so you can find it again under more pressure."},
+   b:{voice:"I have to push harder.", feel:"This may feel restless and pressured, always on to the next task. You may over-prepare, over-deliver or move too fast. The four prompts look at different things, so read each of your four answers on its own.",
+      q:"What can I actually influence here? Is this effort still mine?", move:"one chosen pause before the next thing."},
+   c:{voice:"The time is not right yet.", feel:"This may feel hesitant. Waiting briefly eases the discomfort while progress stays out of reach. You may plan, discuss and wait for a better moment. The four prompts look at different things, so read each of your four answers on its own.",
+      q:"What is the smallest step inside my influence that I could enjoy today?", move:"one step small enough to take today."},
+   x:{voice:"Sometimes I force it. Sometimes I put it off.", feel:"Both strategies appeared equally: a pull to force in some situations and to postpone in others.",
+      q:"What would a step look like that is neither a sprint nor a wait?", move:"name which of the two it is, then take one small step at an easy pace."}
+  }}
+];
+
+const PRESETS = {
+  "Sample 1":     "aaab aaba aaaa abaa aaaa",
+  "Sample 2":  "aaba bbcb abbc bbab babb",
+  "Tips right":        "abbb bbab bbbb bbab bbbb",
+  "Tips left":         "acca ccac cacc acca caac",
+  "Both ways":         "bcbc cbbc bccb cbcb bcbc",
+  "Holds centre":      "aaaa aaaa aaaa aaaa aaaa"
+};
+const NAMES = {"Sample 1":"Sample 1", "Sample 2":"Sample 2"};
+let answers = Array(20).fill("a");   // replaced by the person's own answers
+const open = new Set();
+
+// ---------- scoring: Algorithm Brief v2.1, 15 patterns per foundation ----------
+function count(arr){ const n = {a:0,b:0,c:0}; arr.forEach(x=>n[x]++); return n; }
+// family used for colour and text: a = aligned, b = controlling, c = avoiding, x = bouncing (0·2·2)
+function family(n){
+  if (n.a>=3 || (n.a===2 && n.b===1 && n.c===1)) return "a";
+  if (n.b===2 && n.c===2) return "x";
+  return n.b>n.c ? "b" : "c";
+}
+// label: participant-facing wording; coach: the classifier term from the brief
+function labels(key, n){
+  const W = WORDS[key], k = `${n.a}${n.b}${n.c}`;
+  const T = {
+    "400":[`Consistently ${W.a}`], "310":[`${W.a} (${W.b}-Shadow)`], "301":[`${W.a} (${W.c}-Shadow)`],
+    "220":[`Slightly ${W.b}`], "202":[`Slightly ${W.c}`], "211":[`${W.a}, Slight Bouncing`],
+    "130":[W.b], "103":[W.c],
+    "121":[`${W.b}, mixed`, `Unstable ${W.b}`], "112":[`${W.c}, mixed`, `Unstable ${W.c}`],
+    "040":[`${W.b} in all four`, `Locked ${W.b}`], "004":[`${W.c} in all four`, `Locked ${W.c}`],
+    "031":[`${W.b}, with ${W.c.toLowerCase()}`, `Anxious ${W.b}`], "013":[`${W.c}, with ${W.b.toLowerCase()}`, `Brittle ${W.c}`],
+    "022":[W.x]
+  }[k];
+  return {label:T[0], coach:T[1]||T[0], code:`${n.a}·${n.b}·${n.c}`};
+}
+function obs(key, n){
+  const W = WORDS[key];
+  return [n.c&&`${n.c} ${W.c.toLowerCase()}`, n.a&&`${n.a} ${W.a.toLowerCase()}`, n.b&&`${n.b} ${W.b.toLowerCase()}`].filter(Boolean).join(" · ");
+}
+const ORDER = ["grounded","open","connected","directed","advancing"];
+const COL = {a:"var(--sky)", b:"var(--earth)", c:"var(--away)", x:"var(--ink-2)"};
+
+// ---------- the compass: one dial per foundation that leans, shown one at a time ----------
+// Angles in SVG degrees, 270 = up. One step = 20 degrees = one of a foundation's four situations.
+function arc(cx,cy,r,a0,a1){ const p=a=>[cx+r*Math.cos(a*Math.PI/180), cy+r*Math.sin(a*Math.PI/180)]; const [x0,y0]=p(a0),[x1,y1]=p(a1); return `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; }
+// one foundation on its own dial
+function single(p, text){
+  const cx = 200, cy = 196, r = 150, n = p.n; let g = "";
+  const pt = (deg, rad) => [(cx+rad*Math.sin(deg*Math.PI/180)).toFixed(1), (cy-rad*Math.cos(deg*Math.PI/180)).toFixed(1)];
+  // arc between two compass angles (0 = up, negative = left), drawn from `from` toward `to`
+  const seg = (from, to, rad) => { const [x0,y0]=pt(from,rad), [x1,y1]=pt(to,rad); return `M ${x0} ${y0} A ${rad} ${rad} 0 0 ${to>from?1:0} ${x1} ${y1}`; };
+  // the track
+  g += `<path d="${seg(-82,82,r)}" fill="none" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/>`;
+  // one quiet tick per situation step
+  [-80,-60,-40,-20,20,40,60,80].forEach(d=>{ const a=pt(d,r-14), b=pt(d,r-20); g += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--mute)" stroke-width="1.5" stroke-linecap="round" opacity=".6"/>`; });
+  // the reading: a solid arc grows out from the top, left for avoiding, right for controlling, in step with the needle
+  const fill = (k, sign) => n[k] ? `<path class="fillarc" pathLength="1" style="--n:${n[k]}" d="${seg(0, sign*n[k]*20, r)}" fill="none" stroke="${COL[k]}" stroke-width="10" stroke-linecap="round"/>` : "";
+  g += fill("c",-1) + fill("b",1);
+  // aligned marker at the top
+  g += n.a ? `<circle cx="${cx}" cy="${cy-r}" r="${5+n.a*1.5}" fill="${COL.a}" stroke="var(--paper)" stroke-width="3"/>` : `<circle cx="${cx}" cy="${cy-r}" r="7" fill="var(--paper)" stroke="${COL.a}" stroke-width="2.5"/>`;
+  // the needle: a slim tapered blade with a short tail, drawn upright and turned to its reading
+  const needle = (deg, col) => {
+    const tip = [cx, cy-118], tail = [cx, cy+18];
+    g += `<g class="needle${deg?" tick":""}" style="--deg:${deg}deg;--n:${Math.abs(deg)/20}"><path d="M ${cx-4.5} ${cy} L ${tip[0]} ${tip[1]} L ${cx+4.5} ${cy} L ${tail[0]} ${tail[1]} Z" fill="${col}"/></g>`; };
+  if (n.b && n.c){ needle(-n.c*20, COL.c); needle(n.b*20, COL.b); }
+  else needle((n.b-n.c)*20, n.b ? COL.b : n.c ? COL.c : COL.a);
+  g += `<circle cx="${cx}" cy="${cy}" r="9" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="3" fill="var(--ink)"/>`;
+  let h = g;
+  if (text) h += `<text class="axis c" x="4" y="230">← Avoiding</text><text class="axis a" x="${cx}" y="18" text-anchor="middle">Aligned</text><text class="axis b" x="396" y="230" text-anchor="end">Controlling →</text>`;
+  return h;
+}
+// all five at once, laid out like Mirko's diagram: Open on top, Connected left, Advancing in the middle, Directed right, Grounded below
+const POS = {open:[200,66], connected:[76,180], advancing:[200,180], directed:[324,180], grounded:[200,294]};
+const TAB = ["open","connected","advancing","directed","grounded"];
+let view = null, selKey = null, lastKey = "";
+function mini(p, isEdge){
+  const [cx,cy] = POS[p.f.key], r = 40, n = p.n; let g = "";
+  const pt = (deg, rad) => [(cx+rad*Math.sin(deg*Math.PI/180)).toFixed(1), (cy-rad*Math.cos(deg*Math.PI/180)).toFixed(1)];
+  const seg = (from, to) => { const [x0,y0]=pt(from,r), [x1,y1]=pt(to,r); return `M ${x0} ${y0} A ${r} ${r} 0 0 ${to>from?1:0} ${x1} ${y1}`; };
+  g += `<circle class="halo" cx="${cx}" cy="${cy-6}" r="56"/>`;
+  g += `<path d="${seg(-82,82)}" fill="none" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>`;
+  const fill = (k, sign) => n[k] ? `<path class="fillarc" pathLength="1" style="--n:${n[k]}" d="${seg(0, sign*n[k]*20)}" fill="none" stroke="${COL[k]}" stroke-width="6" stroke-linecap="round"/>` : "";
+  g += fill("c",-1) + fill("b",1);
+  g += n.a ? `<circle cx="${cx}" cy="${cy-r}" r="${2.5+n.a*0.9}" fill="${COL.a}" stroke="var(--paper)" stroke-width="2"/>` : `<circle cx="${cx}" cy="${cy-r}" r="4" fill="var(--paper)" stroke="${COL.a}" stroke-width="1.8"/>`;
+  const needle = (deg, col) => g += `<g class="needle${deg?" tick":""}" style="--deg:${deg}deg;--n:${Math.abs(deg)/20};transform-origin:${cx}px ${cy}px"><path d="M ${cx-2.6} ${cy} L ${cx} ${cy-31} L ${cx+2.6} ${cy} L ${cx} ${cy+6} Z" fill="${col}"/></g>`;
+  if (n.b && n.c){ needle(-n.c*20, COL.c); needle(n.b*20, COL.b); }
+  else needle((n.b-n.c)*20, n.b ? COL.b : n.c ? COL.c : COL.a);
+  g += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8"/>`;
+  g += `<text class="dn" x="${cx}" y="${cy+24}" text-anchor="middle">${p.f.name}</text>`;
+  if (isEdge) g += `<text class="edge" x="${cx}" y="${cy+36}" text-anchor="middle">Your edge</text>`;
+  return `<g class="dial" data-key="${p.f.key}" role="button" tabindex="0" aria-label="${p.f.name}: ${obs(p.f.key,n)}">${g}</g>`;
+}
+// builds the five dials (and replays the needle swing)
+function drawCompass(){
+  const {perF, edge} = view;
+  const ring = `<circle cx="200" cy="180" r="118" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>`;
+  document.getElementById("nodes").innerHTML = ring + TAB.map(k=>mini(perF.find(p=>p.f.key===k), edge && edge.f.key===k)).join("");
+  selectDial(selKey);
+}
+// updates the reading on top without replaying the animation
+function selectDial(k){
+  const {perF, edge} = view; const p = perF.find(q=>q.f.key===k) || edge || perF[0]; selKey = p.f.key;
+  document.querySelectorAll("#nodes .dial").forEach(d=>d.classList.toggle("sel", d.dataset.key===selKey));
+  const nm = document.getElementById("cc-name"), sub = document.getElementById("cc-sub");
+  nm.className = p.fam; nm.textContent = `${p.f.name}: ${labels(p.f.key,p.n).label}`;
+  sub.textContent = obs(p.f.key,p.n) + (p===edge ? " · your edge" : "");
+}
+
+// ---------- render ----------
+function render(){
+  const perF = F.map((f,i)=>{ const arr = answers.slice(i*4,i*4+4); const n = count(arr); return {f, arr, n, fam:family(n), a:n.a, i}; });
+  const n = count(answers);
+  const fc = {a:0,b:0,c:0,x:0}; perF.forEach(p=>fc[p.fam]++);
+  const edge = [...perF].sort((p,q)=> p.a-q.a || ORDER.indexOf(p.f.key)-ORDER.indexOf(q.f.key))[0];
+  const allGood = n.a===20;
+  // the one or two foundations to work on: fewest aligned answers first, fully aligned ones never included
+  const focus = [...perF].filter(p=>p.a<4).sort((p,q)=> p.a-q.a || ORDER.indexOf(p.f.key)-ORDER.indexOf(q.f.key)).slice(0,2);
+
+  // overall: cross-foundation reading from the brief (three or more foundations in one family)
+  let sk, title, shapeH, shapeT;
+  const note = " This is an observation about these twenty answers, not a trait.";
+  if (allGood){ sk="a"; title=`Your compass <em class="a">holds centre</em>.`; shapeH=`<span class="a">Aligned</span> in all five foundations.`;
+    shapeT="Every response you selected was the aligned one." + note; }
+  else if (fc.b>=3){ sk="b"; title=`Your compass tips toward <em class="b">controlling</em>.`; shapeH=`<span class="b">Controlling</span> responses led in ${fc.b} of 5 foundations.`;
+    shapeT="Across the sampled situations your most frequent response mode was control: overthinking, resisting, pleasing, shoulding or forcing." + note; }
+  else if (fc.c>=3){ sk="c"; title=`Your compass tips toward <em class="c">avoiding</em>.`; shapeH=`<span class="c">Avoiding</span> responses led in ${fc.c} of 5 foundations.`;
+    shapeT="Across the sampled situations your most frequent response mode was avoidance: avoiding, dissociating, withdrawing, drifting or delaying." + note; }
+  else if (fc.a>=3){ sk="a";
+    const pull = n.b>n.c ? ["b","a pull to the right"] : n.c>n.b ? ["c","a pull to the left"] : ["x","a pull to both sides"];
+    title=`Your compass <em class="a">holds centre</em>, with <em class="${pull[0]}">${pull[1]}</em>.`;
+    shapeH=`<span class="a">Aligned</span> responses led in ${fc.a} of 5 foundations.`;
+    shapeT=`Aligned was your most frequent response across the sampled situations. Where it was not, the response sat more often at the ${n.b>n.c?"controlling":n.c>n.b?"avoiding":"controlling and avoiding"} pole${n.b===n.c?"s equally":""}. Those places are where to look.` + note; }
+  else { sk="x"; title=`Your compass <em class="x">swings both ways</em>.`; shapeH=`<span class="x">No single mode</span> led across the five foundations.`;
+    shapeT="Aligned, controlling and avoiding responses each led in different foundations. Read the dials one by one: the pattern differs from foundation to foundation." + note; }
+  document.getElementById("title").innerHTML = title;
+  document.getElementById("shape-h").innerHTML = shapeH;
+  document.getElementById("shape-t").textContent = shapeT;
+  document.getElementById("bar").innerHTML = `<i class="c" style="width:${n.c*5}%"></i><i class="a" style="width:${n.a*5}%"></i><i class="b" style="width:${n.b*5}%"></i>`;
+  ["a","b","c"].forEach(k=> document.getElementById("n-"+k).textContent = n[k]);
+
+  const eW = WORDS[edge.f.key];
+
+  // signature
+  document.getElementById("glance").innerHTML = focus.map(p=>{ const L = labels(p.f.key,p.n);
+    return `<li class="${p.fam}"><b>${p.f.name.toUpperCase()}</b><span>${obs(p.f.key,p.n)}</span><i>→</i><span class="r">${L.label}</span></li>`; }).join("") || `<li class="a"><span>Aligned in all five foundations.</span></li>`;
+
+  // the compass
+  const key = answers.join("");
+  if (key!==lastKey){ lastKey = key; selKey = allGood ? null : edge.f.key; }   // open on the edge
+  view = {perF, edge: allGood ? null : edge};
+  drawCompass();
+  document.getElementById("rose").innerHTML = single(edge, false);
+
+  // cards
+  let ch = "";
+  focus.forEach(p=>{
+    const W = WORDS[p.f.key], t = p.f.t[p.fam], L = labels(p.f.key,p.n);
+    const isEdge = p===edge && !allGood, exp = open.has(p.f.key);
+    const shadows = p.fam==="a" ? ["b","c"].filter(k=>p.n[k]) : [];
+    let hook = t.feel;
+    if (shadows.length) hook += ` In ${shadows.length===2?"two":"one"} of the four situations the response was ${shadows.map(k=>W[k].toLowerCase()).join(" or ")}.`;
+    if (p.n.a===0) hook += " No aligned response was selected in these four situations.";
+    const cl = p.f.clusters.map(([name,idx])=>`<li><b>${name}</b>${idx.map(j=>`<span><i class="${p.arr[j]}"></i>${ITEMW[p.i*4+j][p.arr[j]]}</span>`).join("")}</li>`).join("");
+    const nameIt = k => `“I notice I am ${W[k].toLowerCase()} right now.”`;
+    const poles = p.fam==="x" ? ["b","c"] : p.fam==="a" ? shadows : [p.fam];
+    const tryIt = poles.length
+      ? `Name it as it arises: ${poles.map(nameIt).join(" or ")} No fixing. Then a smaller version of the aligned move: ${p.fam==="a" ? p.f.t[poles[0]].move : t.move}`
+      : t.move;
+    ch += `
+    <article class="card ${p.fam}${isEdge?" begin":""}${exp?" open":""}" id="card-${p.f.key}">
+      <div class="sum">
+        <div class="head"><h3>${p.f.name}</h3><p class="ess">${p.f.ess}</p></div>
+        <div class="chips"><span class="chip ${p.fam}">${L.label}</span>${isEdge?'<span class="chip edge">Your edge</span>':""}</div>
+        <div class="dots">${p.arr.map(x=>`<i class="${x}"></i>`).join("")}<small>${obs(p.f.key,p.n)}</small></div>
+        <p class="voice ${p.fam}">“${t.voice}”</p>
+        <p class="hook">${hook}</p>
+        <button class="reveal" type="button" data-key="${p.f.key}" aria-expanded="${exp}" aria-controls="more-${p.f.key}">${exp?"Less":"Read the full card"}</button>
+      </div>
+      <div class="more" id="more-${p.f.key}"${exp?"":" hidden"}>
+        <div class="blk"><div class="k">What you answered</div><ul class="cl">${cl}</ul></div>
+        ${shadows.map(k=>`<div class="blk"><div class="k">The shadow</div><p><span class="voice sm ${k}">“${p.f.t[k].voice}”</span><br>${p.f.t[k].feel}</p></div>`).join("")}
+        ${p.fam!=="a" ? `<div class="blk"><div class="k">Also available</div><p><span class="voice sm a">“${p.f.t.a.voice}”</span><br>The aligned form of the same foundation. ${p.f.t.a.feel}</p></div>` : ""}
+        <div class="blk q"><div class="k">Worth exploring</div><p>${(p.fam==="a"&&shadows.length ? p.f.t[shadows[0]] : t).q}</p></div>
+        <div class="blk"><div class="k">Try this</div><p>${tryIt}</p></div>
+        <p class="coach">For a coach: classifier label ${L.coach} (${L.code}). It names the shape of the four answers. It does not measure rigidity, anxiety or stability.</p>
+      </div>
+    </article>`;
+  });
+  document.getElementById("cards").innerHTML = ch || `<p class="hook">All five foundations were aligned in the situations you drew on. Nothing to single out this time.</p>`;
+
+  // practice rhythm, matched to the edge
+  const ePoles = edge.fam==="x" ? ["b","c"] : edge.fam==="a" ? ["b","c"].filter(k=>edge.n[k]) : [edge.fam];
+  document.getElementById("step-recognise").textContent = allGood
+    ? "Once or twice a day, notice which foundation you are acting from. Recognition keeps it available."
+    : `Once or twice a day, name the contraction as it arises in ${edge.f.name}: ${ePoles.map(k=>`“I notice I am ${eW[k].toLowerCase()} right now.”`).join(" or ")} No fixing. Recognition itself loosens the grip.`;
+  document.getElementById("step-choose").textContent = allGood
+    ? "When pressure rises, feel for the aligned response before you act. One breath is enough."
+    : `Once it is named, the aligned form of ${edge.f.name} is one breath away. Try a smaller version of it: ${edge.f.t[edge.fam==="a" ? ePoles[0] : edge.fam].move}`;
+}
+
+// ---------- interactions ----------
+document.getElementById("cards").addEventListener("click", e=>{
+  const b = e.target.closest("button.reveal"); if(!b) return;
+  const k = b.dataset.key; open.has(k) ? open.delete(k) : open.add(k);
+  document.getElementById("more-"+k).hidden = !open.has(k);
+  document.getElementById("card-"+k).classList.toggle("open", open.has(k));
+  b.setAttribute("aria-expanded", String(open.has(k))); b.textContent = open.has(k) ? "Less" : "Read the full card";
+});
+
+const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdGVrccY7xsRX_uSAiXN153xw3-HX06IhJOROHgQVqxS-1GJA/viewform";
+const toastT = new WeakMap();
+function showToast(el, msg){ el.textContent = msg; el.hidden = false; clearTimeout(toastT.get(el)); toastT.set(el, setTimeout(()=>{ el.hidden = true; }, 3200)); }
+async function copy(text, ok, el){
+  try { await navigator.clipboard.writeText(text); showToast(el, ok); }
+  catch(e){
+    const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select();
+    let done=false; try{ done = document.execCommand("copy"); }catch(_){}
+    document.body.removeChild(ta);
+    showToast(el, done ? ok : "Copy this: " + text);
+  }
+}
+[["invite","toast"],["invite-top","toast-top"]].forEach(([b,t])=>
+  document.getElementById(b).addEventListener("click", ()=>copy(location.href.split("#")[0], "Link to the questionnaire copied. Send it to someone.", document.getElementById(t))));
+
+// compass: tap or arrow through the five dials
+const nodesEl = document.getElementById("nodes");
+nodesEl.addEventListener("click", e=>{ const d = e.target.closest(".dial"); if (d) selectDial(d.dataset.key); });
+nodesEl.addEventListener("keydown", e=>{
+  const d = e.target.closest(".dial"); if (!d) return;
+  if (e.key==="Enter"||e.key===" "){ e.preventDefault(); selectDial(d.dataset.key); return; }
+  const i = TAB.indexOf(d.dataset.key), j = e.key==="ArrowRight"||e.key==="ArrowDown" ? i+1 : e.key==="ArrowLeft"||e.key==="ArrowUp" ? i-1 : null;
+  if (j===null) return; e.preventDefault();
+  const k = TAB[(j+TAB.length)%TAB.length]; selectDial(k); nodesEl.querySelector(`.dial[data-key="${k}"]`).focus();
+});
+
+const env = document.getElementById("envelope"), rec = document.getElementById("received"), pro = document.getElementById("profile");
+rec.addEventListener("click", ()=>{
+  if (rec.classList.contains("opening")) return;
+  const show = ()=>{ env.hidden = true; pro.hidden = false; window.scrollTo({top:0, behavior:"auto"}); pro.classList.add("show"); drawCompass(); };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return show();
+  rec.blur(); rec.classList.add("opening"); env.classList.add("opening");      // letter lifts, pocket and brush let go
+  setTimeout(()=>env.classList.add("leaving"), 850);                 // the scene fades
+  setTimeout(show, 1250);                                            // the page arrives, the needle swings to its reading
+});
+
+function buildEditor(){
+  const ps = document.getElementById("presets");
+  Object.keys(PRESETS).forEach(k=>{
+    const b = document.createElement("button"); b.type="button"; b.textContent=k;
+    b.addEventListener("click", ()=>{ answers = PRESETS[k].replace(/\s/g,"").split(""); const nm = NAMES[k] || k+" (preset)"; document.getElementById("who-name").textContent = nm; document.getElementById("env-name").textContent = nm; render(); syncEditor(); window.scrollTo({top:0, behavior:"smooth"}); });
+    ps.appendChild(b);
+  });
+  const grid = document.getElementById("edgrid");
+  Q.forEach((q,i)=>{
+    if (i%4===0) { const h=document.createElement("div"); h.className="edgroup"; h.textContent=`Items ${i+1} to ${i+4}`; grid.appendChild(h); }
+    const row = document.createElement("div"); row.className="item";
+    row.innerHTML = `<div class="qn">${i+1}</div><div><div class="qt">${q[0]}</div><div class="opts" role="group" aria-label="Question ${i+1}">
+      ${["a","b","c"].map((L,j)=>`<button type="button" id="q${i+1}${L}" class="${L}" data-i="${i}" data-l="${L}" aria-pressed="${answers[i]===L}">${L}) ${q[j+1]}</button>`).join("")}</div></div>`;
+    grid.appendChild(row);
+  });
+  grid.addEventListener("click", e=>{
+    const b = e.target.closest("button[data-i]"); if(!b) return;
+    answers[+b.dataset.i] = b.dataset.l; render(); syncEditor(); saveLink();
+  });
+}
+function syncEditor(){
+  document.querySelectorAll("#edgrid button[data-i]").forEach(b=> b.setAttribute("aria-pressed", String(answers[+b.dataset.i]===b.dataset.l)));
+}
+buildEditor();
+
+// ---------- MVP flow: questionnaire -> "your compass is ready" -> card ----------
+const CONFIG = {
+  shuffleOptions: true,        // show the three responses in random order, so the first one isn't always the aligned one
+  links: {                     // ways to go deeper; a button only appears once its link is filled in
+    "Join a Thursday circle": "",
+    "Hear about the one-day taster": "",
+    "Register interest in the Core Leadership Experience": "",
+    "Talk to Mirko": ""
+  },
+  sendToGoogleForm: false      // true = each finished questionnaire is also recorded in the existing Google Form (agree with Jessi first)
+};
+const GFORM = { action: "https://docs.google.com/forms/d/e/1FAIpQLSdGVrccY7xsRX_uSAiXN153xw3-HX06IhJOROHgQVqxS-1GJA/formResponse", fields: {"name": "entry.1271881835", "items": [{"e": "entry.2074459155", "o": ["a) I get genuinely curious about how they arrived there.", "b) I run through every possible counter-argument and worry about getting it wrong.", "c) I shift the conversation or try to move to a different topic."]}, {"e": "entry.1442735705", "o": ["a) I sit with not-knowing and let the situation reveal more before I move.", "b) I keep researching, modelling, asking — I need to be sure before I act.", "c) I delay, deflect, or hope it resolves itself."]}, {"e": "entry.239763036", "o": ["a) I take it in, test it, and update if it lands.", "b) I marshal evidence, replay the conversation, defend the frame.", "c) I withdraw, and avoid the topic with this person from now on."]}, {"e": "entry.1712714141", "o": ["a) I say so and stay curious about what might emerge.", "b) I work fast to find my angle — not-knowing in front of others feels uncomfortable.", "c) I disengage slightly — conversations where I have nothing to offer feel draining."]}, {"e": "entry.1219815113", "o": ["a) Something in me actually settles. The body releases a little. Rest is real.", "b) I am still carrying the same weight. The body stays dense. I sit but I am not resting — I am just not moving.", "c) I go flat. Not peaceful, not burdened — just not much there. The inner life goes quiet in a way that is not rest."]}, {"e": "entry.1519481248", "o": ["a) I feel it fully and stay present in it. The pressure does not knock me out of contact with myself.", "b) Outwardly I go still. Inwardly I close. I will not be moved — I wait, endure, outlast. The resistance is total and quiet.", "c) I am no longer quite there. The pressure continues but I have gone somewhere I no longer register it."]}, {"e": "entry.409956449", "o": ["a) I can feel myself here — breath, weight, sensation. The body is a place I can inhabit.", "b) There is a heaviness, a density. Tension I carry without knowing where to put it.", "c) I don’t find much when I look inward. I live mostly in my head; the body is largely background."]}, {"e": "entry.175535078", "o": ["a) I find my way to what is. Not always quickly, but peace with reality is possible for me.", "b) I know I cannot change it and still cannot accept it. A quiet resistance persists. I endure the friction rather than release it.", "c) It goes somewhere I no longer feel it. Not resolved — just absent."]}, {"e": "entry.1032919240", "o": ["a) I stay present, hear them, hold my own perspective without collapsing into theirs.", "b) I attend to their feelings carefully, often at the expense of what I actually think.", "c) I create distance — I assume they need space, or I need space."]}, {"e": "entry.1232212484", "o": ["a) I say it plainly and warmly, in a way they can hear.", "b) I soften it so it does not really land — or I hold it now and work the relationship afterward to shift their position.", "c) I stay quiet; I notice the disagreement in myself but it does not come out."]}, {"e": "entry.405658794", "o": ["a) I check what is actually true for me, and respond from there.", "b) I say yes and figure out how to make it work and make sure they are happy.", "c) I say yes, and then quietly under-deliver or disappear."]}, {"e": "entry.1654157403", "o": ["a) I stay in contact and speak from what is actually true for me.", "b) I work the situation — I think strategically about how to win them over, how to get them to my position. Or I press harder and defend my ground with force.", "c) I withdraw — I disengage from the relationship and wait for the field to shift."]}, {"e": "entry.1821722961", "o": ["a) I have a clear felt sense — not always articulate, but recognisable as mine.", "b) I know what I should want, what would look right, what others expect.", "c) I am not sure; it shifts; I would need to think about it."]}, {"e": "entry.1182672642", "o": ["a) I make the choice I can stand behind, even when it is costly.", "b) I try to do both at high standard and burn the buffer.", "c) I let it resolve itself — schedules shift, things slip."]}, {"e": "entry.110581079", "o": ["a) Values I have explicitly chosen and can name.", "b) Expectations, standards, shoulds — internal or external.", "c) Whatever was loudest or most urgent."]}, {"e": "entry.497817282", "o": ["a) I name what I want, take the direct step, and stay in it.", "b) I need people to see it’s the right move. I overexplain, build the case, manage perceptions — and get defensive when challenged. The commitment waits on agreement.", "c) I create conditions and conversations and wait for things to align — staying active enough to feel directed, without making the actual commitment."]}, {"e": "entry.437834357", "o": ["a) I move on it — within what I can actually affect — and enjoy the doing.", "b) I push hard, sometimes past the point of helpful, to make sure it happens.", "c) I think about it, talk about it, and wait for a right moment that often does not come."]}, {"e": "entry.146033722", "o": ["a) I notice it, let it land, take a real pause.", "b) I am already on the next thing — pausing feels uncomfortable.", "c) I underplay it; I am not sure it counts."]}, {"e": "entry.1941322070", "o": ["a) I take the step; some fear is present and not in the driver’s seat.", "b) I commit and over-prepare and over-deliver to make sure.", "c) I find reasons it is not the right moment or not really for me."]}, {"e": "entry.1645116334", "o": ["a) There is a real felt pull — something that matters to me and I am genuinely moving toward.", "b) I am busy and effective, but if I am honest I am not sure it is really mine — I am producing what the situation asks for.", "c) The longer horizon feels vague or slightly threatening — I keep busy with what is immediately in front of me."]}]} };
+
+const quiz = document.getElementById("quiz"), qIntro = document.getElementById("q-intro"), qItem = document.getElementById("q-item");
+let qi = 0, given = Array(20).fill(null), started = false, finished = false, person = "";
+const orders = Q.map(()=>{ const o = ["a","b","c"]; if (CONFIG.shuffleOptions) for (let k=2;k>0;k--){ const r = Math.floor(Math.random()*(k+1)); [o[k],o[r]] = [o[r],o[k]]; } return o; });
+const today = () => new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+
+function showItem(){
+  document.getElementById("q-count").textContent = (qi+1) + " of 20";
+  document.getElementById("q-fill").style.width = (qi/20*100) + "%";
+  const h = document.getElementById("q-prompt"); h.textContent = Q[qi][0];
+  document.getElementById("q-opts").innerHTML = orders[qi].map(l=>`<button type="button" data-l="${l}" aria-pressed="${given[qi]===l}">${Q[qi]["abc".indexOf(l)+1]}</button>`).join("");
+  document.getElementById("q-back").hidden = qi===0;
+  h.focus({preventScroll:true}); window.scrollTo({top:0, behavior:"auto"});
+}
+document.getElementById("q-start").addEventListener("submit", e=>{
+  e.preventDefault(); person = document.getElementById("q-name").value.trim();
+  started = true; qIntro.hidden = true; qItem.hidden = false; showItem();
+});
+document.getElementById("q-opts").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if (!b) return;
+  given[qi] = b.dataset.l;
+  if (qi < 19){ qi++; showItem(); } else finish();
+});
+document.getElementById("q-back").addEventListener("click", ()=>{ if (qi>0){ qi--; showItem(); } });
+
+function setWho(){
+  const nm = person || "You";
+  ["env-name","who-name"].forEach(id=>document.getElementById(id).textContent = nm);
+  ["env-date","who-date"].forEach(id=>document.getElementById(id).textContent = today());
+}
+function saveLink(){ if (finished) try { history.replaceState(null, "", "#r=" + answers.join("") + (person ? "&n=" + encodeURIComponent(person) : "")); } catch(e){} }
+function finish(fromLink){
+  if (!fromLink) answers = given.slice();
+  finished = true; setWho(); render(); syncEditor(); saveLink();
+  quiz.hidden = true; document.getElementById("envelope").hidden = false; window.scrollTo({top:0, behavior:"auto"});
+  if (!fromLink && CONFIG.sendToGoogleForm) sendToForm();
+}
+// records the answers in the existing Google Form, so they keep arriving where they do today
+function sendToForm(){
+  const body = new URLSearchParams(); body.append(GFORM.fields.name, person || "Anonymous");
+  GFORM.fields.items.forEach((f,i)=>body.append(f.e, f.o["abc".indexOf(answers[i])]));
+  fetch(GFORM.action, {method:"POST", mode:"no-cors", body}).catch(()=>{});
+}
+// a personal link opens the card directly
+(function(){
+  const m = /[#&]r=([abc]{20})/.exec(location.hash), n = /[#&]n=([^&]*)/.exec(location.hash);
+  if (m){ answers = m[1].split(""); try { person = n ? decodeURIComponent(n[1]).slice(0,40) : ""; } catch(e){ person = ""; } finish(true); }
+})();
+// ways to go deeper
+(function(){
+  const list = document.getElementById("waylist");
+  const live = Object.entries(CONFIG.links).filter(([,u])=>/^https:\/\//.test(u));
+  list.innerHTML = live.map(([t,u])=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${t}</a>`).join("");
+  document.getElementById("waynote").hidden = live.length > 0;
+})();
+document.getElementById("copy-mine").addEventListener("click", ()=>copy(location.href, "Link to your compass copied. Keep it to come back to your result.", document.getElementById("toast-top")));
+window.addEventListener("beforeunload", e=>{ if (started && !finished){ e.preventDefault(); e.returnValue = ""; } });
+
+</script>
