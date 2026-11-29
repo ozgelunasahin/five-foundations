@@ -13,14 +13,6 @@
   --body:"Newsreader", Georgia, "Times New Roman", serif;
   --pocket:#EFEBE4;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --paper:#141210; --paper-2:#1E1B18; --ink:#FAF8F5; --ink-2:#D2CAC0; --mute:#9A8F84; --line:#342F2A;
-  --sky:#5DBAB6; --sky-soft:#12302F; --earth:#DD9082; --earth-soft:#3A211C; --away:#B9AC9C; --away-soft:#29241F;
-  --card:#1A1714; --pocket:#2A2521; --shadow:0 20px 50px -20px rgba(0,0,0,.8); color-scheme:dark } }
-:root[data-theme="dark"]{
-  --paper:#141210; --paper-2:#1E1B18; --ink:#FAF8F5; --ink-2:#D2CAC0; --mute:#9A8F84; --line:#342F2A;
-  --sky:#5DBAB6; --sky-soft:#12302F; --earth:#DD9082; --earth-soft:#3A211C; --away:#B9AC9C; --away-soft:#29241F;
-  --card:#1A1714; --pocket:#2A2521; --shadow:0 20px 50px -20px rgba(0,0,0,.8); color-scheme:dark }
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -327,6 +319,40 @@ footer b{color:var(--ink-2);font-weight:600}
 .ways{display:grid;gap:12px;align-content:start}
 .waylist{display:grid;gap:8px;justify-items:start}
 .waynote{font-size:16px;color:var(--ink-2)}
+
+/* ================= DESIGN SYSTEM (approved 29 November 2026; see DESIGN.md) =================
+   White and clear. Fine 1px lines. Bricolage Grotesque medium for headings, tight tracking.
+   Small uppercase eyebrows. Dark pill buttons. Colour only from Caspar Leadership:
+   teal #006867 aligned, stone #6E6155 avoiding, reddish brown #95463A controlling, ink #1F1B18. */
+:root{ --paper:#FFFFFF; --paper-2:#F7F6F4; --line:#E3E0DB; --card:#FFFFFF; --mute:#7F756B; --pocket:#FFFFFF; --shadow:none; color-scheme:light }
+h1,h2,h3,.disp{font-weight:500;letter-spacing:-0.02em}
+.title{font-weight:500;letter-spacing:-0.025em}
+.q-intro h1{font-weight:500;letter-spacing:-0.02em}
+.q-item h2{font-weight:500}
+.btn{border-radius:999px;padding:14px 26px;font-weight:600}
+.btn.ghost{border:1px solid var(--ink)}
+.btn:hover{background:var(--sky)} .btn.ghost:hover{background:var(--ink);color:var(--paper)}
+.card{border-radius:4px;border:1px solid var(--line);box-shadow:none}
+.card.begin{border-color:var(--ink)}
+.card h3{font-weight:500}
+.chip{background:transparent!important;border:1px solid currentColor;border-radius:999px;font-weight:600;padding:5px 11px}
+.chip.x{color:var(--ink-2)}
+.chip.edge{background:var(--ink)!important;color:var(--paper);border-color:var(--ink)}
+.path{background:none;border-radius:0;border-top:1px solid var(--ink);padding:32px 0 0}
+.bar{height:3px;border-radius:2px;background:var(--line)}
+.glance li b{border-left-width:2px;font-weight:700}
+.gloss{background:none;border-radius:4px}
+.summary{border-top:1px solid var(--ink)}
+.q-bar{height:2px}
+.q-opts button{border:1px solid var(--line);border-radius:10px}
+.q-opts button:hover{border-color:var(--ink)}
+.q-fields input{border:1px solid var(--line);border-radius:8px}
+.dial.sel .halo{fill:none;stroke:var(--ink);stroke-width:1}
+.dial:hover .halo{fill:var(--paper-2)}
+details.editor summary::before{border-width:1px}
+.opts button,.presets button{border-width:1px;border-radius:999px}
+.count .n{font-weight:500}
+.always{font-weight:500}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -361,7 +387,7 @@ footer b{color:var(--ink-2);font-weight:600}
       </form>
     </div>
     <div class="q-wait" id="q-wait" hidden>
-      <svg viewBox="0 0 120 70" width="120" height="70" aria-hidden="true"><path d="M 12 62 A 50 50 0 0 1 108 62" fill="none" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/><g class="wait-needle"><path d="M 57 62 L 60 22 L 63 62 Z" fill="var(--sky)"/></g><circle cx="60" cy="62" r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/></svg>
+      <svg viewBox="0 0 120 70" width="120" height="70" aria-hidden="true"><path d="M 12 62 A 50 50 0 0 1 108 62" fill="none" stroke="var(--ink)" stroke-width="1" stroke-linecap="round" opacity=".35"/><g class="wait-needle"><path d="M 57 62 L 60 22 L 63 62 Z" fill="var(--sky)"/></g><circle cx="60" cy="62" r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/></svg>
       <p>Drawing your compass from your twenty answers.</p>
     </div>
     <div class="q-item" id="q-item" hidden>
@@ -696,14 +722,14 @@ function mini(p, isEdge){
   const pt = (deg, rad) => [(cx+rad*Math.sin(deg*Math.PI/180)).toFixed(1), (cy-rad*Math.cos(deg*Math.PI/180)).toFixed(1)];
   const seg = (from, to) => { const [x0,y0]=pt(from,r), [x1,y1]=pt(to,r); return `M ${x0} ${y0} A ${r} ${r} 0 0 ${to>from?1:0} ${x1} ${y1}`; };
   g += `<circle class="halo" cx="${cx}" cy="${cy-6}" r="56"/>`;
-  g += `<path d="${seg(-82,82)}" fill="none" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>`;
-  const fill = (k, sign) => n[k] ? `<path class="fillarc" pathLength="1" style="--n:${n[k]}" d="${seg(0, sign*n[k]*20)}" fill="none" stroke="${COL[k]}" stroke-width="6" stroke-linecap="round"/>` : "";
+  g += `<path d="${seg(-82,82)}" fill="none" stroke="var(--ink)" stroke-width="1" stroke-linecap="round" opacity=".35"/>`;
+  const fill = (k, sign) => n[k] ? `<path class="fillarc" pathLength="1" style="--n:${n[k]}" d="${seg(0, sign*n[k]*20)}" fill="none" stroke="${COL[k]}" stroke-width="3" stroke-linecap="round"/>` : "";
   g += fill("c",-1) + fill("b",1);
   g += n.a ? `<circle cx="${cx}" cy="${cy-r}" r="${2.5+n.a*0.9}" fill="${COL.a}" stroke="var(--paper)" stroke-width="2"/>` : `<circle cx="${cx}" cy="${cy-r}" r="4" fill="var(--paper)" stroke="${COL.a}" stroke-width="1.8"/>`;
-  const needle = (deg, col) => g += `<g class="needle${deg?" tick":""}" style="--deg:${deg}deg;--n:${Math.abs(deg)/20};transform-origin:${cx}px ${cy}px"><path d="M ${cx-2.6} ${cy} L ${cx} ${cy-31} L ${cx+2.6} ${cy} L ${cx} ${cy+6} Z" fill="${col}"/></g>`;
+  const needle = (deg, col) => g += `<g class="needle${deg?" tick":""}" style="--deg:${deg}deg;--n:${Math.abs(deg)/20};transform-origin:${cx}px ${cy}px"><path d="M ${cx-1.3} ${cy} L ${cx} ${cy-33} L ${cx+1.3} ${cy} L ${cx} ${cy+5} Z" fill="${col}"/></g>`;
   if (n.b && n.c){ needle(-n.c*20, COL.c); needle(n.b*20, COL.b); }
   else needle((n.b-n.c)*20, n.b ? COL.b : n.c ? COL.c : COL.a);
-  g += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8"/>`;
+  g += `<circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.1"/>`;
   g += `<text class="dn" x="${cx}" y="${cy+24}" text-anchor="middle">${p.f.name}</text>`;
   if (isEdge) g += `<text class="edge" x="${cx}" y="${cy+36}" text-anchor="middle">Your edge</text>`;
   return `<g class="dial" data-key="${p.f.key}" role="button" tabindex="0" aria-label="${p.f.name}: ${obs(p.f.key,n)}">${g}</g>`;
@@ -711,7 +737,7 @@ function mini(p, isEdge){
 // builds the five dials (and replays the needle swing)
 function drawCompass(){
   const {perF, edge} = view;
-  const ring = `<circle cx="200" cy="180" r="118" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>`;
+  const ring = `<circle cx="200" cy="180" r="118" fill="none" stroke="var(--ink)" stroke-width="0.8" stroke-dasharray="1 7" stroke-linecap="round" opacity=".5"/>`;
   document.getElementById("nodes").innerHTML = ring + TAB.map(k=>mini(perF.find(p=>p.f.key===k), edge && edge.f.key===k)).join("");
   selectDial(selKey);
 }
