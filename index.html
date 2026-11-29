@@ -70,7 +70,7 @@ a{color:inherit}
   .profile.show > :nth-child(n+5){animation-delay:1s}
   @keyframes rise{from{opacity:0;transform:translateY(22px)}}
   /* like a clock hand: starts neutral (upright), then ticks to its reading one step per situation, while the arc grows behind it */
-  .needle.tick{animation:swing calc(var(--n) * 1.2s) steps(var(--n), end) 2s both}
+  .needle.tick{animation:swing 1.9s cubic-bezier(.22,1,.36,1) .9s both}
   @keyframes swing{from{transform:rotate(0deg)}}
   .fillarc{stroke-dasharray:1;animation:draw calc(var(--n) * 1.2s) steps(var(--n), end) 2s both}
   @keyframes draw{from{stroke-dashoffset:1}}
@@ -354,6 +354,29 @@ details.editor summary::before{border-width:1px}
 .opts button,.presets button{border-width:1px;border-radius:999px}
 .count .n{font-weight:500}
 .always{font-weight:500}
+
+/* ---------- top summary and the stage ---------- */
+.pro-head .remind{max-width:44em}
+.topsum{margin-top:26px;border-top:1px solid var(--ink);padding-top:22px;max-width:760px}
+.topsum h2{font-size:clamp(22px,2.8vw,30px);font-weight:500;line-height:1.1}
+.topsum .t{margin-top:14px;color:var(--ink-2);font-size:17px;max-width:42em}
+.stage{margin-top:40px;border-top:1px solid var(--ink);padding-top:30px;display:grid;grid-template-columns:minmax(0,1fr);gap:26px 44px;align-items:center}
+.stage.focus{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}
+.stage .map{width:100%;max-width:600px;aspect-ratio:auto;height:auto;margin:0 auto;cursor:default}
+.stage.focus .map{max-width:440px;position:sticky;top:20px}
+.map text.dn.big{font-size:15px;letter-spacing:.16em}
+.tabs{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tabs button{font-family:var(--display);font-size:14px;font-weight:600;border:1px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:999px;padding:9px 16px;cursor:pointer}
+.tabs button:hover{background:var(--paper-2)}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.tabs button.work::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--earth);margin-left:8px;vertical-align:2px}
+.stage-panel{min-width:0}
+.stage-panel .card{border:0;padding:0;border-radius:0;grid-template-columns:1fr!important;gap:22px}
+.stage-panel .card .more{border-left:0!important;padding-left:0!important;border-top:1px solid var(--line);padding-top:18px}
+.stage-panel .card h3{font-size:38px}
+.stage-panel .reveal{display:none}
+.glance li[data-key]{cursor:pointer} .glance li[data-key]:hover span.r{text-decoration:underline}
+@media (max-width:860px){ .stage.focus{grid-template-columns:1fr} .stage.focus .map{position:static;max-width:340px} }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -418,19 +441,8 @@ details.editor summary::before{border-width:1px}
       <h1 class="title" id="title"></h1>
       <p class="remind">This compass is drawn from your twenty answers. Each answer came from a real situation, so it shows how your five foundations responded under pressure, not how you respond at your best. A needle pointing up means you stayed aligned. Tipping left means you avoided. Tipping right means you controlled. There is no score. Look for the one or two foundations that tip furthest: that is where to work.</p>
       <p class="sent-note" id="sent-note" role="status" aria-live="polite" hidden></p>
-    </header>
-    <div class="summary">
-      <div>
-        <div class="ctop">
-          <p class="ckey"><span class="c">← Avoiding</span><span class="a">↑ Aligned</span><span class="b">Controlling →</span></p>
-          <p class="cexp">Each gauge is one foundation. The needle points up when your answers were aligned, and tips left toward avoiding or right toward controlling. Tap a gauge to read it.</p>
-          <div class="ccap" aria-live="polite"><b id="cc-name"></b><span id="cc-sub"></span></div>
-        </div>
-        <svg class="map" viewBox="0 0 400 352" aria-label="Your compass: five foundations, Advancing in the middle" id="map"><g id="nodes"></g></svg>
-      </div>
-      <div class="shape">
-        <div class="hand">The compass</div>
-        <h2 id="shape-h" style="margin-top:4px"></h2>
+      <div class="shape topsum">
+        <h2 id="shape-h"></h2>
         <div class="axis-row"><span class="c">← Avoiding</span><span class="a">Aligned</span><span class="b">Controlling →</span></div>
         <div class="bar" id="bar"></div>
         <div class="counts">
@@ -440,6 +452,13 @@ details.editor summary::before{border-width:1px}
         </div>
         <p class="t" id="shape-t"></p>
       </div>
+    </header>
+
+    <!-- the five together, on their own; a tab or a tap on a gauge opens one foundation in focus -->
+    <div class="stage" id="stage">
+      <div class="stage-viz"><svg class="map" viewBox="0 0 400 352" aria-label="Your compass: five foundations, Advancing in the middle" id="map"><g id="nodes"></g></svg></div>
+      <aside class="stage-panel" id="focus-panel" aria-live="polite" hidden></aside>
+      <div class="tabs" id="tabs" role="group" aria-label="Choose a foundation"></div>
     </div>
 
     <div class="glance-wrap">
@@ -449,7 +468,7 @@ details.editor summary::before{border-width:1px}
 
     <details class="gloss">
       <summary>How to read the compass</summary>
-      <p>The compass shows all five foundations at once, with Advancing in the middle. Tap a dial to read it. It opens on your edge: the foundation with the fewest aligned responses. Each foundation has four prompts. A mark running left counts your avoiding responses and a mark running right counts your controlling responses, one step per situation. The dot at the top is aligned, and it is largest when all four responses were aligned. The needle tips toward the pole you chose more often. Two needles mean both poles appeared.</p>
+      <p>The compass shows all five foundations at once, with Advancing in the middle. Tap a gauge, or its name below the compass, to see that foundation on its own. Each foundation has four prompts. A mark running left counts your avoiding responses and a mark running right counts your controlling responses, one step per situation. The dot at the top is aligned, and it is largest when all four responses were aligned. The needle tips toward the pole you chose more often. Two needles mean both poles appeared.</p>
       <dl>
         <div><dt class="a">Aligned · top</dt><dd>The foundation was available in that situation: curious, grounded, authentic, directed or engaged.</dd></div>
         <div><dt class="c">Avoiding · left</dt><dd>The neglecting pole. It can show as avoiding, dissociating, withdrawing, drifting or delaying.</dd></div>
@@ -460,12 +479,6 @@ details.editor summary::before{border-width:1px}
       <p>The counts describe which responses you selected across four prompts. They do not measure how intense an experience is, how stable it is over time, or a developmental stage. Mixed answers within a foundation are not noise. They often show a foundation that depends on the situation, or one in transition.</p>
     </details>
 
-    <!-- 3. the one or two foundations to work on -->
-    <div class="sec-title">
-      <h2 id="cards-h">Where to work.</h2>
-      <p>Each card shows the four situations and an inner voice you may recognise. Open a card to see where the pattern showed up and what to try.</p>
-    </div>
-    <div class="cards" id="cards"></div>
 
     <!-- 4. practice -->
     <div class="path" id="path">
@@ -733,19 +746,35 @@ function mini(p, isEdge){
   return `<g class="dial" data-key="${p.f.key}" role="button" tabindex="0" aria-label="${p.f.name}: ${obs(p.f.key,n)}">${g}</g>`;
 }
 // builds the five dials (and replays the needle swing)
-function drawCompass(){
-  const {perF, edge} = view;
-  const ring = "";   // no connecting ring: the five gauges stand on their own
-  document.getElementById("nodes").innerHTML = ring + TAB.map(k=>mini(perF.find(p=>p.f.key===k), edge && edge.f.key===k)).join("");
-  selectDial(selKey);
+let focusKey = null;                       // null = the five together; otherwise the foundation in focus
+// one foundation, large: the same gauge, with the needle at that foundation's reading
+function bigGauge(p){
+  const cx = 200, cy = 215, r = 118, n = p.n, lean = n.b - n.c, deg = lean*20;
+  const col = lean > 0 ? COL.b : lean < 0 ? COL.c : (n.b || n.c) ? "var(--mute)" : COL.a;
+  return `<path d="M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}" fill="none" stroke="var(--ink)" stroke-width="52" stroke-linecap="butt"/>` +
+    `<g class="needle${deg?" tick":""}" style="--deg:${deg}deg;transform-origin:${cx}px ${cy}px"><path d="M ${cx} ${cy+10} Q ${cx-30} ${cy-52} ${cx} ${cy-150} Q ${cx+30} ${cy-52} ${cx} ${cy+10} Z" fill="${col}" stroke="var(--paper)" stroke-width="4" stroke-linejoin="round"/></g>` +
+    `<text class="dn big" x="${cx}" y="${cy+44}" text-anchor="middle">${p.f.name}</text>`;
 }
-// updates the reading on top without replaying the animation
-function selectDial(k){
-  const {perF, edge} = view; const p = perF.find(q=>q.f.key===k) || edge || perF[0]; selKey = p.f.key;
-  document.querySelectorAll("#nodes .dial").forEach(d=>d.classList.toggle("sel", d.dataset.key===selKey));
-  const nm = document.getElementById("cc-name"), sub = document.getElementById("cc-sub");
-  nm.className = p.fam; nm.textContent = `${p.f.name}: ${labels(p.f.key,p.n).label}`;
-  sub.textContent = obs(p.f.key,p.n) + (p===edge ? " · your edge" : "");
+function drawCompass(){
+  const {perF, edge} = view, stage = document.getElementById("stage"), map = document.getElementById("map"), panel = document.getElementById("focus-panel");
+  const p = focusKey && perF.find(q=>q.f.key===focusKey);
+  if (p){
+    map.setAttribute("viewBox", "0 40 400 232");
+    document.getElementById("nodes").innerHTML = bigGauge(p);
+    panel.innerHTML = view.cards[p.f.key]; panel.hidden = false; stage.classList.add("focus");
+  } else {
+    focusKey = null; map.setAttribute("viewBox", "0 0 400 352");
+    document.getElementById("nodes").innerHTML = TAB.map(k=>mini(perF.find(q=>q.f.key===k), edge && edge.f.key===k)).join("");
+    panel.hidden = true; panel.innerHTML = ""; stage.classList.remove("focus");
+  }
+  document.querySelectorAll("#tabs button").forEach(b=>{
+    b.setAttribute("aria-pressed", String((b.dataset.key||null) === focusKey));
+    b.classList.toggle("work", !!(view.work && view.work.includes(b.dataset.key)));
+  });
+}
+function setFocus(k, scroll){
+  focusKey = k || null; drawCompass();
+  if (scroll) document.getElementById("stage").scrollIntoView({behavior:"smooth", block:"start"});
 }
 
 // ---------- render ----------
@@ -784,20 +813,19 @@ function render(){
 
   // signature
   document.getElementById("glance").innerHTML = focus.map(p=>{ const L = labels(p.f.key,p.n);
-    return `<li class="${p.fam}"><b>${p.f.name.toUpperCase()}</b><span>${obs(p.f.key,p.n)}</span><i>→</i><span class="r">${L.label}</span></li>`; }).join("") || `<li class="a"><span>Aligned in all five foundations.</span></li>`;
+    return `<li class="${p.fam}" data-key="${p.f.key}" tabindex="0" role="button" aria-label="Open ${p.f.name}"><b>${p.f.name.toUpperCase()}</b><span>${obs(p.f.key,p.n)}</span><i>→</i><span class="r">${L.label}</span></li>`; }).join("") || `<li class="a"><span>Aligned in all five foundations.</span></li>`;
 
   // the compass
   const key = answers.join("");
   if (key!==lastKey){ lastKey = key; selKey = allGood ? null : edge.f.key; }   // open on the edge
-  view = {perF, edge: allGood ? null : edge};
-  drawCompass();
+  view = {perF, edge: allGood ? null : edge, work: focus.map(p=>p.f.key)};
   document.getElementById("rose").innerHTML = single(edge, false);
 
   // cards
-  let ch = "";
-  focus.forEach(p=>{
+  const cardsHTML = {};
+  perF.forEach(p=>{
     const W = WORDS[p.f.key], t = p.f.t[p.fam], L = labels(p.f.key,p.n);
-    const isEdge = p===edge && !allGood, exp = open.has(p.f.key);
+    const isEdge = p===edge && !allGood, exp = true;
     const shadows = p.fam==="a" ? ["b","c"].filter(k=>p.n[k]) : [];
     let hook = t.feel;
     if (shadows.length) hook += ` In ${shadows.length===2?"two":"one"} of the four situations the response was ${shadows.map(k=>W[k].toLowerCase()).join(" or ")}.`;
@@ -808,7 +836,7 @@ function render(){
     const tryIt = poles.length
       ? `Name it as it arises: ${poles.map(nameIt).join(" or ")} No fixing. Then a smaller version of the aligned move: ${p.fam==="a" ? p.f.t[poles[0]].move : t.move}`
       : t.move;
-    ch += `
+    cardsHTML[p.f.key] = `
     <article class="card ${p.fam}${isEdge?" begin":""}${exp?" open":""}" id="card-${p.f.key}">
       <div class="sum">
         <div class="head"><h3>${p.f.name}</h3><p class="ess">${p.f.ess}</p></div>
@@ -828,7 +856,8 @@ function render(){
       </div>
     </article>`;
   });
-  document.getElementById("cards").innerHTML = ch || `<p class="hook">All five foundations were aligned in the situations you drew on. Nothing to single out this time.</p>`;
+  view.cards = cardsHTML;
+  drawCompass();
 
   // practice rhythm, matched to the edge
   const ePoles = edge.fam==="x" ? ["b","c"] : edge.fam==="a" ? ["b","c"].filter(k=>edge.n[k]) : [edge.fam];
@@ -841,13 +870,6 @@ function render(){
 }
 
 // ---------- interactions ----------
-document.getElementById("cards").addEventListener("click", e=>{
-  const b = e.target.closest("button.reveal"); if(!b) return;
-  const k = b.dataset.key; open.has(k) ? open.delete(k) : open.add(k);
-  document.getElementById("more-"+k).hidden = !open.has(k);
-  document.getElementById("card-"+k).classList.toggle("open", open.has(k));
-  b.setAttribute("aria-expanded", String(open.has(k))); b.textContent = open.has(k) ? "Less" : "Read the full card";
-});
 
 const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdGVrccY7xsRX_uSAiXN153xw3-HX06IhJOROHgQVqxS-1GJA/viewform";
 const toastT = new WeakMap();
@@ -866,14 +888,16 @@ async function copy(text, ok, el){
 
 // compass: tap or arrow through the five dials
 const nodesEl = document.getElementById("nodes");
-nodesEl.addEventListener("click", e=>{ const d = e.target.closest(".dial"); if (d) selectDial(d.dataset.key); });
-nodesEl.addEventListener("keydown", e=>{
-  const d = e.target.closest(".dial"); if (!d) return;
-  if (e.key==="Enter"||e.key===" "){ e.preventDefault(); selectDial(d.dataset.key); return; }
-  const i = TAB.indexOf(d.dataset.key), j = e.key==="ArrowRight"||e.key==="ArrowDown" ? i+1 : e.key==="ArrowLeft"||e.key==="ArrowUp" ? i-1 : null;
-  if (j===null) return; e.preventDefault();
-  const k = TAB[(j+TAB.length)%TAB.length]; selectDial(k); nodesEl.querySelector(`.dial[data-key="${k}"]`).focus();
-});
+nodesEl.addEventListener("click", e=>{ const d = e.target.closest(".dial"); if (d) setFocus(d.dataset.key); });
+nodesEl.addEventListener("keydown", e=>{ const d = e.target.closest(".dial"); if (d && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); setFocus(d.dataset.key); } });
+// tabs under the compass: the five together, or one foundation in focus
+(function(){
+  const tabs = document.getElementById("tabs");
+  tabs.innerHTML = `<button type="button" aria-pressed="true">All five</button>` + F.map(f=>`<button type="button" data-key="${f.key}" aria-pressed="false">${f.name}</button>`).join("");
+  tabs.addEventListener("click", e=>{ const b = e.target.closest("button"); if (b) setFocus(b.dataset.key); });
+  const gl = document.getElementById("glance"), go = e=>{ const li = e.target.closest("li[data-key]"); if (li) setFocus(li.dataset.key, true); };
+  gl.addEventListener("click", go); gl.addEventListener("keydown", e=>{ if (e.key==="Enter"||e.key===" "){ e.preventDefault(); go(e); } });
+})();
 
 const env = document.getElementById("envelope"), rec = document.getElementById("received"), pro = document.getElementById("profile");
 rec.addEventListener("click", ()=>{
