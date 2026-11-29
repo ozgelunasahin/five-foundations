@@ -310,6 +310,20 @@ footer b{color:var(--ink-2);font-weight:600}
 .send-small{font-size:14px;color:var(--mute)}
 .send-msg{font-family:var(--display);font-size:14.5px;font-weight:600;color:var(--sky)}
 .send-msg.bad{color:var(--earth)}
+/* ---------- "your compass is ready": a clear white page, a Lorenz attractor drawing itself ---------- */
+.envelope.ready{position:fixed;inset:0;z-index:40;margin:0;padding:0;background:#FFFFFF;color:#1F1B18;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;overflow:hidden;transition:opacity .8s ease}
+.envelope.ready canvas{width:100%;height:100%;min-height:0;display:block;transition:transform 2.4s cubic-bezier(.22,1,.36,1), opacity 1.6s ease}
+.ready-text{display:grid;justify-items:center;gap:12px;text-align:center;padding:0 20px max(44px, env(safe-area-inset-bottom, 0px));transition:opacity .7s ease, transform .9s ease}
+.ready-text .eyebrow{color:#7F756B}
+.ready-text h1{font-size:clamp(34px,6vw,60px);line-height:1;font-weight:500;letter-spacing:-0.02em;color:#1F1B18}
+.ready-text .for{font-family:var(--display);font-size:15px;color:#7F756B} .ready-text .for b{color:#1F1B18;font-weight:600}
+.ready-text .btn{margin-top:10px;background:#1F1B18;color:#FFFFFF;border-radius:999px;padding:14px 26px;font-size:15px}
+.ready-text .btn:hover{background:#006867}
+.envelope.ready.opening .ready-text{opacity:0;transform:translateY(10px)}
+.envelope.ready.opening canvas{transform:scale(1.18);opacity:.25}
+.envelope.ready.leaving{opacity:0}
+.sent-note{font-family:var(--display);font-size:14px;font-weight:600;color:var(--sky);margin-top:8px}
+.sent-note.bad{color:var(--earth)}
 .ways{display:grid;gap:12px;align-content:start}
 .waylist{display:grid;gap:8px;justify-items:start}
 .waynote{font-size:16px;color:var(--ink-2)}
@@ -359,19 +373,15 @@ footer b{color:var(--ink-2);font-weight:600}
   </section>
 
   <!-- 1. the received card -->
-  <section class="envelope" id="envelope" hidden>
-    <svg class="brush" viewBox="0 0 1000 300" aria-hidden="true"><path filter="url(#brushfx)" d="M -30 232 C 170 176, 300 276, 500 252 C 700 228, 830 122, 746 78 C 664 36, 618 152, 722 212 C 806 258, 900 240, 1030 188" fill="none" stroke="var(--earth)" stroke-width="56" stroke-linecap="round"/></svg>
-    <button class="received" id="received" type="button" aria-label="Open your compass">
-      <span class="letter">
-        <span class="eyebrow">Five Foundations</span>
-        <h1>Your compass is ready.</h1>
-        <span class="for">For <b id="env-name">You</b><br><span id="env-date"></span></span>
-      </span>
-      <span class="pocket-wrap"><span class="pocket">
-        <svg class="rose" id="rose" viewBox="0 -8 400 244" aria-hidden="true"></svg>
-        <span class="tap">tap to open →</span>
-      </span></span>
-    </button>
+  <section class="envelope ready" id="envelope" hidden>
+    <canvas id="lorenz" aria-hidden="true"></canvas>
+    <div class="ready-text">
+      <span class="eyebrow">Five Foundations</span>
+      <h1>Your compass is ready.</h1>
+      <p class="for"><b id="env-name">You</b> · <span id="env-date"></span></p>
+      <button class="btn" id="received" type="button">Open my compass</button>
+    </div>
+    <svg id="rose" hidden></svg>
   </section>
 
   <!-- 2. the profile -->
@@ -380,24 +390,8 @@ footer b{color:var(--ink-2);font-weight:600}
       <p class="who"><span id="who-name">You</span> · <span id="who-date"></span></p>
       <h1 class="title" id="title"></h1>
       <p class="remind">This compass is drawn from your twenty answers. Each answer came from a real situation, so it shows how your five foundations responded under pressure, not how you respond at your best. A needle pointing up means you stayed aligned. Tipping left means you avoided. Tipping right means you controlled. There is no score. Look for the one or two foundations that tip furthest: that is where to work.</p>
-      <div class="actions">
-        <button class="btn ghost" type="button" id="copy-mine">Copy the link to my compass</button>
-        <button class="btn ghost" type="button" id="invite-top">Invite someone to take the mirror</button>
-        <span class="toast" id="toast-top" role="status" aria-live="polite" hidden></span>
-      </div>
+      <p class="sent-note" id="sent-note" role="status" aria-live="polite" hidden></p>
     </header>
-    <form class="send" id="send" novalidate hidden>
-      <div class="send-main">
-        <label for="send-email">Send my compass to my inbox</label>
-        <div class="send-row">
-          <input type="email" id="send-email" autocomplete="email" placeholder="you@example.com" required>
-          <button class="btn" type="submit" id="send-btn">Send it</button>
-        </div>
-        <label class="send-check" for="send-updates"><input type="checkbox" id="send-updates"><span>Also write to me now and then about circles, workshops and retreats. <em>Optional</em></span></label>
-        <p class="send-small">We use your address to send you the link to this compass and keep it with your answers. Nothing else, unless you tick the box.</p>
-        <p class="send-msg" id="send-msg" role="status" aria-live="polite" hidden></p>
-      </div>
-    </form>
     <div class="summary">
       <div>
         <div class="ctop">
@@ -473,6 +467,7 @@ footer b{color:var(--ink-2);font-weight:600}
           
           <div class="actions">
             <button class="btn ghost" type="button" id="invite">Invite someone to take the mirror</button>
+            <button class="btn ghost" type="button" id="copy-mine">Copy the link to my compass</button>
             <span class="toast" id="toast" role="status" aria-live="polite" hidden></span>
           </div>
         </div>
@@ -842,7 +837,7 @@ async function copy(text, ok, el){
     showToast(el, done ? ok : "Copy this: " + text);
   }
 }
-[["invite","toast"],["invite-top","toast-top"]].forEach(([b,t])=>
+[["invite","toast"]].forEach(([b,t])=>
   document.getElementById(b).addEventListener("click", ()=>copy(location.href.split("#")[0], "Link to the questionnaire copied. Send it to someone.", document.getElementById(t))));
 
 // compass: tap or arrow through the five dials
@@ -859,7 +854,7 @@ nodesEl.addEventListener("keydown", e=>{
 const env = document.getElementById("envelope"), rec = document.getElementById("received"), pro = document.getElementById("profile");
 rec.addEventListener("click", ()=>{
   if (rec.classList.contains("opening")) return;
-  const show = ()=>{ env.hidden = true; pro.hidden = false; window.scrollTo({top:0, behavior:"auto"}); pro.classList.add("show"); drawCompass(); };
+  const show = ()=>{ lorenz.stop(); env.hidden = true; pro.hidden = false; window.scrollTo({top:0, behavior:"auto"}); pro.classList.add("show"); drawCompass(); };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return show();
   rec.blur(); rec.classList.add("opening"); env.classList.add("opening");      // letter lifts, pocket and brush let go
   setTimeout(()=>env.classList.add("leaving"), 1700);                // the scene fades
@@ -947,9 +942,9 @@ function saveLink(){ if (finished) try { history.replaceState(null, "", "#r=" + 
 function finish(fromLink){
   if (!fromLink) answers = given.slice();
   finished = true; setWho(); render(); syncEditor(); saveLink();
-  quiz.hidden = true; document.getElementById("envelope").hidden = false; window.scrollTo({top:0, behavior:"auto"});
+  quiz.hidden = true; document.getElementById("q-wait").hidden = true; document.getElementById("envelope").hidden = false; lorenz.start(); window.scrollTo({top:0, behavior:"auto"});
   if (!fromLink && CONFIG.sendToGoogleForm) sendToForm();
-  if (!fromLink && mailTo && window.sendCompass) window.sendCompass(mailTo, wantsUpdates, true);
+  if (!fromLink && mailTo && window.sendCompass) window.sendCompass(mailTo, wantsUpdates);
 }
 // records the answers in the existing Google Form, so they keep arriving where they do today
 function sendToForm(){
@@ -957,11 +952,47 @@ function sendToForm(){
   GFORM.fields.items.forEach((f,i)=>body.append(f.e, f.o["abc".indexOf(answers[i])]));
   fetch(GFORM.action, {method:"POST", mode:"no-cors", body}).catch(()=>{});
 }
-// a personal link opens the card directly
-(function(){
-  const m = /[#&]r=([abc]{20})/.exec(location.hash), n = /[#&]n=([^&]*)/.exec(location.hash);
-  if (m){ answers = m[1].split(""); try { person = n ? decodeURIComponent(n[1]).slice(0,40) : ""; } catch(e){ person = ""; } finish(true); }
+// Lorenz attractor on the "ready" page: fine lines in the card's colours, drawing itself and turning slowly
+const lorenz = (function(){
+  const cv = document.getElementById("lorenz"), ctx = cv.getContext("2d");
+  const N = 7200, pts = new Float32Array(N*3);
+  (function(){ let x=0.1, y=0, z=0; const dt=0.006, s=10, r=28, b=8/3;
+    for (let i=0;i<N+600;i++){                      // classic parameters; first steps skipped so the curve starts on the figure
+      const dx=s*(y-x), dy=x*(r-z)-y, dz=x*y-b*z; x+=dx*dt; y+=dy*dt; z+=dz*dt;
+      if (i>=600){ const k=(i-600)*3; pts[k]=x; pts[k+1]=y; pts[k+2]=z-25; }
+    } })();
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let raf = 0, t0 = 0, W = 0, H = 0, dpr = 1;
+  function size(){ dpr = Math.min(2, window.devicePixelRatio||1); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
+  const mix = (a,b,t)=>Math.round(a+(b-a)*t);
+  function frame(now){
+    if (!t0) t0 = now; const el = (now - t0)/1000;
+    if (cv.width !== Math.round(cv.clientWidth*dpr) || cv.height !== Math.round(cv.clientHeight*dpr)) size();
+    const shown = still ? N : Math.min(N, Math.floor(el*1500)+2), ang = still ? 0.6 : 0.6 + el*0.16;
+    const ca = Math.cos(ang), sa = Math.sin(ang), tilt = 0.32, ct = Math.cos(tilt), st = Math.sin(tilt);
+    const sc = Math.min(W/62, H/58)*dpr, cx = cv.width/2, cy = cv.height/2 + 4*dpr;
+    ctx.clearRect(0,0,cv.width,cv.height); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = 1.1*dpr;
+    const CH = 10; let px=0, py=0;
+    for (let i=0;i<shown;i++){
+      const k=i*3, X=pts[k], Y=pts[k+1], Z=pts[k+2];
+      const xr = X*ca - Y*sa, yr = X*sa + Y*ca;      // turn around the vertical axis
+      const sx = cx + xr*sc, sy = cy - (Z*ct - yr*st)*sc, d = (yr*ct + Z*st);   // d = depth, near is positive
+      if (i % CH === 0){
+        if (i){ ctx.lineTo(sx,sy); ctx.stroke(); }
+        const t = Math.max(0, Math.min(1, (d+26)/52));                  // far 0 … near 1
+        ctx.strokeStyle = `rgba(${mix(149,0,t)},${mix(70,104,t)},${mix(58,103,t)},${(0.16+0.62*t).toFixed(2)})`;   // far: reddish brown, near: teal
+        ctx.beginPath(); ctx.moveTo(sx,sy);
+      } else ctx.lineTo(sx,sy);
+      px=sx; py=sy;
+    }
+    ctx.stroke();
+    if (shown < N){ ctx.fillStyle = "#1F1B18"; ctx.beginPath(); ctx.arc(px,py,2.6*dpr,0,Math.PI*2); ctx.fill(); }   // the drawing head
+    if (!still) raf = requestAnimationFrame(frame);
+  }
+  return { start(){ cancelAnimationFrame(raf); t0 = 0; size(); raf = requestAnimationFrame(frame); }, stop(){ cancelAnimationFrame(raf); } };
 })();
+window.addEventListener("resize", ()=>{ if (!document.getElementById("envelope").hidden) lorenz.start(); });
+
 // ways to go deeper
 (function(){
   const list = document.getElementById("waylist");
@@ -969,36 +1000,30 @@ function sendToForm(){
   list.innerHTML = live.map(([t,u])=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${t}</a>`).join("");
   document.getElementById("waynote").hidden = live.length > 0;
 })();
-// "Send my compass to my inbox": sent automatically when the questionnaire is finished; the box lets people resend or use another address
+// the compass is emailed automatically when the questionnaire is finished; one quiet line on the card says so
 (function(){
-  const form = document.getElementById("send"); if (!/^https:\/\//.test(CONFIG.sendCardEndpoint)) return;
-  form.hidden = false;
-  const email = document.getElementById("send-email"), btn = document.getElementById("send-btn"), msg = document.getElementById("send-msg"), upd = document.getElementById("send-updates");
-  const say = (t, bad) => { msg.textContent = t; msg.hidden = false; msg.classList.toggle("bad", !!bad); };
-  async function sendCompass(to, updates, auto){
-    email.value = to; upd.checked = !!updates;
-    btn.disabled = true; btn.textContent = "Sending…"; msg.hidden = true;
+  if (!/^https:\/\//.test(CONFIG.sendCardEndpoint)) return;
+  const note = document.getElementById("sent-note");
+  window.sendCompass = async function(to, updates){
     const body = JSON.stringify({name: person, last: lastName, email: to, answers: answers.join(""), updates: !!updates});
     try {
       // text/plain keeps this a simple request, which the Google script accepts from any page
       const r = await fetch(CONFIG.sendCardEndpoint, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body});
       let ok = r.ok; try { const j = await r.json(); ok = j.ok === true; } catch(_){}
       if (!ok) throw new Error();
-      say((auto ? "Your compass is on its way to " : "Sent to ") + to + ". It can take a minute; check spam if it doesn't arrive.");
-      btn.textContent = "Send again"; btn.disabled = false;
+      note.textContent = "Your compass is on its way to " + to + "."; note.classList.remove("bad");
     } catch(err){
-      say("That didn't go through. Try again, or copy the link to your compass above.", true); btn.disabled = false; btn.textContent = "Send it";
+      note.textContent = "We couldn't email your compass. Use “Copy the link to my compass” at the bottom of this page to keep it."; note.classList.add("bad");
     }
-  }
-  window.sendCompass = sendCompass;
-  form.addEventListener("submit", e=>{
-    e.preventDefault();
-    const v = email.value.trim();
-    if (!EMAIL_RE.test(v)){ say("Add an email address we can send it to.", true); email.focus(); return; }
-    sendCompass(v, upd.checked, false);
-  });
+    note.hidden = false;
+  };
 })();
-document.getElementById("copy-mine").addEventListener("click", ()=>copy(location.href, "Link to your compass copied. Keep it to come back to your result.", document.getElementById("toast-top")));
+document.getElementById("copy-mine").addEventListener("click", ()=>copy(location.href, "Link to your compass copied. Keep it to come back to your result.", document.getElementById("toast")));
+// a personal link opens the card directly
+(function(){
+  const m = /[#&]r=([abc]{20})/.exec(location.hash), n = /[#&]n=([^&]*)/.exec(location.hash);
+  if (m){ answers = m[1].split(""); try { person = n ? decodeURIComponent(n[1]).slice(0,40) : ""; } catch(e){ person = ""; } finish(true); }
+})();
 window.addEventListener("beforeunload", e=>{ if (started && !finished){ e.preventDefault(); e.returnValue = ""; } });
 
 </script>
