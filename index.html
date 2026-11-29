@@ -276,7 +276,7 @@ footer b{color:var(--ink-2);font-weight:600}
 .q-err{font-family:var(--display);font-size:14.5px;font-weight:600;color:var(--earth)}
 .q-wait{display:grid;justify-items:center;gap:18px;padding-block:18vh;text-align:center}
 .q-wait p{font-family:var(--display);font-size:20px;font-weight:500;color:var(--ink-2)}
-.wait-needle{transform-box:view-box;transform-origin:60px 62px}
+.wait-needle{transform-box:view-box;transform-origin:60px 64px}
 @media (prefers-reduced-motion:no-preference){ .wait-needle{animation:waitswing 1.6s ease-in-out infinite alternate} @keyframes waitswing{from{transform:rotate(-38deg)} to{transform:rotate(38deg)}} }
 @media (max-width:520px){ .q-fields{grid-template-columns:1fr} }
 .q-item{display:grid;gap:22px}
@@ -348,6 +348,7 @@ h1,h2,h3,.disp{font-weight:500;letter-spacing:-0.02em}
 .q-opts button:hover{border-color:var(--ink)}
 .q-fields input{border:1px solid var(--line);border-radius:8px}
 .dial.sel .halo{fill:none;stroke:var(--ink);stroke-width:1}
+.map text.dn{font-size:11px}
 .dial:hover .halo{fill:var(--paper-2)}
 details.editor summary::before{border-width:1px}
 .opts button,.presets button{border-width:1px;border-radius:999px}
@@ -387,7 +388,7 @@ details.editor summary::before{border-width:1px}
       </form>
     </div>
     <div class="q-wait" id="q-wait" hidden>
-      <svg viewBox="0 0 120 70" width="120" height="70" aria-hidden="true"><path d="M 12 62 A 50 50 0 0 1 108 62" fill="none" stroke="var(--ink)" stroke-width="1" stroke-linecap="round" opacity=".35"/><g class="wait-needle"><path d="M 57 62 L 60 22 L 63 62 Z" fill="var(--sky)"/></g><circle cx="60" cy="62" r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/></svg>
+      <svg viewBox="0 0 120 74" width="132" height="81" aria-hidden="true"><path d="M 18 64 A 42 42 0 0 1 102 64" fill="none" stroke="var(--ink)" stroke-width="17" stroke-linecap="butt"/><g class="wait-needle"><path d="M 60 67 Q 50 44 60 10 Q 70 44 60 67 Z" fill="var(--sky)" stroke="var(--paper)" stroke-width="1.6" stroke-linejoin="round"/></g></svg>
       <p>Drawing your compass from your twenty answers.</p>
     </div>
     <div class="q-item" id="q-item" hidden>
@@ -422,7 +423,7 @@ details.editor summary::before{border-width:1px}
       <div>
         <div class="ctop">
           <p class="ckey"><span class="c">← Avoiding</span><span class="a">↑ Aligned</span><span class="b">Controlling →</span></p>
-          <p class="cexp">Each dial is one foundation. The needle stays up where you answered aligned, tips left where you avoided and right where you controlled. Tap a dial to read it.</p>
+          <p class="cexp">Each gauge is one foundation. The needle points up when your answers were aligned, and tips left toward avoiding or right toward controlling. Tap a gauge to read it.</p>
           <div class="ccap" aria-live="polite"><b id="cc-name"></b><span id="cc-sub"></span></div>
         </div>
         <svg class="map" viewBox="0 0 400 352" aria-label="Your compass: five foundations, Advancing in the middle" id="map"><g id="nodes"></g></svg>
@@ -718,26 +719,23 @@ const POS = {open:[200,66], connected:[76,180], advancing:[200,180], directed:[3
 const TAB = ["open","connected","advancing","directed","grounded"];
 let view = null, selKey = null, lastKey = "";
 function mini(p, isEdge){
-  const [cx,cy] = POS[p.f.key], r = 40, n = p.n; let g = "";
+  // a bold gauge: a thick dark arc and one leaf-shaped needle that tips toward the side the four answers leaned to
+  const [cx,cy] = POS[p.f.key], r = 34, n = p.n; let g = "";
   const pt = (deg, rad) => [(cx+rad*Math.sin(deg*Math.PI/180)).toFixed(1), (cy-rad*Math.cos(deg*Math.PI/180)).toFixed(1)];
-  const seg = (from, to) => { const [x0,y0]=pt(from,r), [x1,y1]=pt(to,r); return `M ${x0} ${y0} A ${r} ${r} 0 0 ${to>from?1:0} ${x1} ${y1}`; };
-  g += `<circle class="halo" cx="${cx}" cy="${cy-6}" r="56"/>`;
-  g += `<path d="${seg(-82,82)}" fill="none" stroke="var(--ink)" stroke-width="1" stroke-linecap="round" opacity=".35"/>`;
-  const fill = (k, sign) => n[k] ? `<path class="fillarc" pathLength="1" style="--n:${n[k]}" d="${seg(0, sign*n[k]*20)}" fill="none" stroke="${COL[k]}" stroke-width="3" stroke-linecap="round"/>` : "";
-  g += fill("c",-1) + fill("b",1);
-  g += n.a ? `<circle cx="${cx}" cy="${cy-r}" r="${2.5+n.a*0.9}" fill="${COL.a}" stroke="var(--paper)" stroke-width="2"/>` : `<circle cx="${cx}" cy="${cy-r}" r="4" fill="var(--paper)" stroke="${COL.a}" stroke-width="1.8"/>`;
-  const needle = (deg, col) => g += `<g class="needle${deg?" tick":""}" style="--deg:${deg}deg;--n:${Math.abs(deg)/20};transform-origin:${cx}px ${cy}px"><path d="M ${cx-1.3} ${cy} L ${cx} ${cy-33} L ${cx+1.3} ${cy} L ${cx} ${cy+5} Z" fill="${col}"/></g>`;
-  if (n.b && n.c){ needle(-n.c*20, COL.c); needle(n.b*20, COL.b); }
-  else needle((n.b-n.c)*20, n.b ? COL.b : n.c ? COL.c : COL.a);
-  g += `<circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.1"/>`;
-  g += `<text class="dn" x="${cx}" y="${cy+24}" text-anchor="middle">${p.f.name}</text>`;
-  if (isEdge) g += `<text class="edge" x="${cx}" y="${cy+36}" text-anchor="middle">Your edge</text>`;
+  const [x0,y0] = pt(-90,r), [x1,y1] = pt(90,r);
+  g += `<circle class="halo" cx="${cx}" cy="${cy-8}" r="58"/>`;
+  g += `<path d="M ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1}" fill="none" stroke="var(--ink)" stroke-width="15" stroke-linecap="butt"/>`;
+  const lean = n.b - n.c, deg = lean*20;                                  // one step of 20 degrees per answer
+  const col = lean > 0 ? COL.b : lean < 0 ? COL.c : (n.b || n.c) ? "var(--mute)" : COL.a;   // level but pulled both ways: grey, not teal
+  g += `<g class="needle${deg?" tick":""}" style="--deg:${deg}deg;--n:${Math.abs(lean)};transform-origin:${cx}px ${cy}px"><path d="M ${cx} ${cy+3} Q ${cx-9} ${cy-16} ${cx} ${cy-44} Q ${cx+9} ${cy-16} ${cx} ${cy+3} Z" fill="${col}" stroke="var(--paper)" stroke-width="1.5" stroke-linejoin="round"/></g>`;
+  g += `<text class="dn" x="${cx}" y="${cy+26}" text-anchor="middle">${p.f.name}</text>`;
+  if (isEdge) g += `<text class="edge" x="${cx}" y="${cy+38}" text-anchor="middle">Your edge</text>`;
   return `<g class="dial" data-key="${p.f.key}" role="button" tabindex="0" aria-label="${p.f.name}: ${obs(p.f.key,n)}">${g}</g>`;
 }
 // builds the five dials (and replays the needle swing)
 function drawCompass(){
   const {perF, edge} = view;
-  const ring = `<circle cx="200" cy="180" r="118" fill="none" stroke="var(--ink)" stroke-width="0.8" stroke-dasharray="1 7" stroke-linecap="round" opacity=".5"/>`;
+  const ring = "";   // no connecting ring: the five gauges stand on their own
   document.getElementById("nodes").innerHTML = ring + TAB.map(k=>mini(perF.find(p=>p.f.key===k), edge && edge.f.key===k)).join("");
   selectDial(selKey);
 }
