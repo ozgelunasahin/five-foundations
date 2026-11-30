@@ -408,6 +408,8 @@ details.editor summary::before{border-width:1px}
 .inv-msg.bad{color:var(--earth)}
 .inv-end{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 @media (max-width:760px){ .inv{grid-template-columns:1fr;gap:10px} .inv-news{justify-items:start} .inv-msg{text-align:left} .inv .btn{justify-self:start} }
+footer.foot1{display:block;margin-top:clamp(48px,8vh,90px);border-top:1px solid var(--line);padding-top:16px}
+footer.foot1 p{font-family:var(--display);font-size:12.5px;color:var(--mute);max-width:none}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -563,16 +565,15 @@ details.editor summary::before{border-width:1px}
       </div>
     </section>
 
-    <details class="editor" id="editor">
+    <details class="editor" id="editor" hidden>
       <summary>Change my answers</summary>
       <p style="color:var(--ink-2);font-size:16px;margin-top:10px;max-width:40em">For each prompt, answer from a real recent situation that fits it. Mark the option that lands first. Answer from what was actually true, not from how you respond at your best. The compass redraws as you go.</p>
       <div class="presets" id="presets" hidden></div>
       <div class="edgrid" id="edgrid"></div>
     </details>
 
-    <footer>
-      <p><b>A mirror, not a measurement.</b> These reflections come from twenty answers about recalled situations. They describe a pattern of responses. They are not a diagnosis, a personality type or a developmental stage. The descriptions on each card are possibilities to recognise yourself in, or not.</p>
-      <p>The Five Foundations of Inner Leadership and this questionnaire were developed by Dr. Mirko Caspar, Caspar Leadership. The research the vocabulary draws on supports useful distinctions; it does not validate this questionnaire. Your answers stay with you. Nothing here is scored against other people.</p>
+    <footer class="foot1">
+      <p>The Five Foundations of Inner Leadership and this questionnaire were developed by Dr. Mirko Caspar, Caspar Leadership.</p>
     </footer>
   </section>
 </div>
