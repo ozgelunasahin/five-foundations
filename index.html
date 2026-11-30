@@ -363,8 +363,8 @@ details.editor summary::before{border-width:1px}
 .topsum .t{margin-top:14px;color:var(--ink-2);font-size:17px;max-width:42em}
 .stage{margin-top:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding-block:clamp(64px,13vh,150px);min-height:min(92vh,900px);display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(36px,7vh,72px) 44px;align-items:center;align-content:center}
 .stage.focus{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;padding-block:clamp(40px,7vh,84px)}
-.stage .map{width:100%;max-width:760px;aspect-ratio:auto;height:auto;margin:0 auto;cursor:default}
-.stage.focus .map{max-width:520px}
+.stage .map{width:100%;max-width:820px;aspect-ratio:auto;height:auto;margin:0 auto;cursor:default}
+.stage.focus .map{max-width:560px}
 .map text.dn{font-size:10px;font-weight:600;letter-spacing:.2em}
 .map text.edge{letter-spacing:.2em}
 .tabs{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -468,7 +468,7 @@ details.editor summary::before{border-width:1px}
 
     <!-- the five together, on their own; a tab or a tap on a gauge opens one foundation in focus -->
     <div class="stage" id="stage">
-      <div class="stage-viz"><svg class="map" viewBox="-62 0 524 372" aria-label="Your compass: five foundations, Advancing in the middle. Left is avoiding, right is controlling, up is aligned." id="map"><g id="nodes"></g></svg></div>
+      <div class="stage-viz"><svg class="map" viewBox="-108 -34 616 440" aria-label="Your compass: five foundations, Advancing in the middle. Left is avoiding, right is controlling, up is aligned." id="map"><g id="nodes"></g></svg></div>
       <aside class="stage-panel" id="focus-panel" hidden>
         <div id="zoom-card" aria-live="polite"></div>
       </aside>
@@ -742,7 +742,7 @@ function single(p, text){
   return h;
 }
 // all five at once, laid out like Mirko's diagram: Open on top, Connected left, Advancing in the middle, Directed right, Grounded below
-const POS = {open:[200,70], connected:[76,190], advancing:[200,190], directed:[324,190], grounded:[200,310]};
+const POS = {open:[200,74], connected:[66,206], advancing:[200,206], directed:[334,206], grounded:[200,338]};
 const TAB = ["open","connected","advancing","directed","grounded"];
 let view = null, selKey = null, lastKey = "";
 const NEEDLE = "var(--sky)";   // Caspar Leadership teal
@@ -751,7 +751,7 @@ function mini(p, isEdge){
   const [cx,cy] = POS[p.f.key], r = 34, n = p.n; let g = "";
   const pt = (deg, rad) => [(cx+rad*Math.sin(deg*Math.PI/180)).toFixed(1), (cy-rad*Math.cos(deg*Math.PI/180)).toFixed(1)];
   const [x0,y0] = pt(-90,r), [x1,y1] = pt(90,r);
-  g += `<circle class="halo" cx="${cx}" cy="${cy+(isEdge?4:-2)}" r="${isEdge?58:54}"/>`;
+  g += `<circle class="halo" cx="${cx}" cy="${cy+(isEdge?-3:-9)}" r="${isEdge?60:54}"/>`;
   g += `<path d="M ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1}" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="butt"/>`;
   const lean = n.b - n.c, deg = lean*20;                                  // one step of 20 degrees per answer
   const col = NEEDLE;                                                   // every needle the same colour
@@ -765,7 +765,7 @@ let focusKey = null;                       // null = the five together; otherwis
 // draws the five gauges (and replays their needles sliding into place)
 function drawCompass(){
   const {perF, edge} = view;
-  const sides = `<text class="side" x="-58" y="176">← AVOIDING</text><text class="side" x="458" y="176" text-anchor="end">CONTROLLING →</text><text class="side up" x="200" y="12" text-anchor="middle">↑ ALIGNED</text>`;
+  const sides = `<text class="side" x="-104" y="192">← AVOIDING</text><text class="side" x="504" y="192" text-anchor="end">CONTROLLING →</text><text class="side up" x="200" y="-16" text-anchor="middle">↑ ALIGNED</text>`;
   document.getElementById("nodes").innerHTML = sides + TAB.map(k=>mini(perF.find(q=>q.f.key===k), edge && edge.f.key===k)).join("");
   showFocus(false);
 }
