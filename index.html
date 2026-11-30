@@ -1140,7 +1140,7 @@ window.addEventListener("resize", ()=>{ if (!document.getElementById("envelope")
       if (!ok) throw new Error();
       note.textContent = "Your compass is on its way to " + to + "."; note.classList.remove("bad");
     } catch(err){
-      note.textContent = "We couldn't email your compass. Use “Copy the link to my compass” at the bottom of this page to keep it."; note.classList.add("bad");
+      note.textContent = "We couldn't email your compass. Bookmark this page to come back to it."; note.classList.add("bad");
     }
     note.hidden = false;
   };
