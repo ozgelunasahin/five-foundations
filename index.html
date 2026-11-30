@@ -389,6 +389,25 @@ details.editor summary::before{border-width:1px}
 .stage-panel .card .more{min-height:150px}
 @media (max-width:860px){ .stage.focus{grid-template-columns:1fr} .stage.focus .map{max-width:340px} }
 .map text.side{font-family:var(--display);font-size:8px;font-weight:600;letter-spacing:.2em;fill:var(--mute);text-transform:none}
+
+/* ---------- our invitation ---------- */
+.invite{margin-top:clamp(56px,10vh,110px);border-top:1px solid var(--ink);padding-top:clamp(40px,7vh,72px);display:grid;gap:clamp(28px,5vh,48px)}
+.inv-head{display:grid;gap:10px;max-width:40em}
+.inv-head h2{font-size:clamp(30px,4.6vw,52px);line-height:1.02;font-weight:500;letter-spacing:-0.02em}
+.inv-head p{font-size:20px;color:var(--ink-2)}
+.inv-list{display:grid;border-top:1px solid var(--line)}
+.inv{display:grid;grid-template-columns:190px minmax(0,1fr) auto;gap:24px;align-items:center;padding:26px 0;border-bottom:1px solid var(--line)}
+.inv > div{min-width:0}
+.inv .when{font-family:var(--display);font-weight:600;font-size:16px;color:var(--sky);line-height:1.25}
+.inv .when small{display:block;font-weight:500;font-size:13px;color:var(--mute);margin-top:2px}
+.inv h3{font-size:24px;font-weight:500;letter-spacing:-0.01em}
+.inv p{font-size:17px;color:var(--ink-2);margin-top:4px;max-width:36em}
+.inv .soon{font-family:var(--display);font-size:13.5px;color:var(--mute);white-space:nowrap}
+.inv-news{display:grid;gap:8px;justify-items:end}
+.inv-msg{font-family:var(--display);font-size:13.5px;font-weight:600;color:var(--sky);text-align:right;max-width:240px}
+.inv-msg.bad{color:var(--earth)}
+.inv-end{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (max-width:760px){ .inv{grid-template-columns:1fr;gap:10px} .inv-news{justify-items:start} .inv-msg{text-align:left} .inv .btn{justify-self:start} }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -475,10 +494,7 @@ details.editor summary::before{border-width:1px}
       <div class="tabs" id="tabs" role="group" aria-label="Choose a foundation"></div>
     </div>
 
-    <div class="glance-wrap">
-      <div class="eyebrow">What to work on</div>
-      <ul class="glance" id="glance"></ul>
-    </div>
+    <ul class="glance" id="glance" hidden></ul>
 
     <details class="gloss">
       <summary>How to read the compass</summary>
@@ -514,27 +530,38 @@ details.editor summary::before{border-width:1px}
           </div>
         </div>
       </div>
-      <div class="further">
-        <div>
-          <h3>The Core Experience</h3>
-          <small>2.5-day immersive retreat · 10 to 12 participants · followed by peer circles</small>
-          <p>An experiential journey from outer leadership and dialogue to inner leadership, and back to effective action. You practise recognising, regulating and reorienting through the Five Foundations, with other people, on your real challenges.</p>
-          
-          <div class="actions">
-            <button class="btn ghost" type="button" id="invite">Invite someone to take the mirror</button>
-            <button class="btn ghost" type="button" id="copy-mine">Copy the link to my compass</button>
-            <span class="toast" id="toast" role="status" aria-live="polite" hidden></span>
-          </div>
+    </div>
+
+    <!-- our invitation: company on the journey -->
+    <section class="invite" id="invitation">
+      <div class="inv-head">
+        <span class="eyebrow">Our invitation for you</span>
+        <h2>You don't have to practise alone.</h2>
+        <p>If you would like company on this journey, here is where we meet.</p>
+      </div>
+      <div class="inv-list">
+        <div class="inv">
+          <div class="when">Every Thursday<small>18:45 to 19:30 · online</small></div>
+          <div><h3>Weekly circles</h3><p>Meditation, reflection and a little sharing. Open to anyone, whatever your background. Free.</p></div>
+          <a class="btn" id="inv-circle" href="https://luma.com/home" target="_blank" rel="noopener">Join a Thursday circle</a>
         </div>
-        <div>
-          <div class="ways" id="ways">
-            <div class="eyebrow">Ways to go deeper</div>
-            <div class="waylist" id="waylist"></div>
-            <p class="waynote" id="waynote" hidden>The next dates are being set. Come back to this page, or follow Caspar Leadership, to hear when they open.</p>
-          </div>
+        <div class="inv">
+          <div class="when">Retreats<small>dates to be announced</small></div>
+          <div><h3>The Core Leadership Experience</h3><p>2.5 days away with 10 to 12 people, and peer circles afterwards. You practise recognising, regulating and reorienting through the Five Foundations, with others, on your real challenges.</p></div>
+          <span class="soon">We will write when dates open</span>
+        </div>
+        <div class="inv">
+          <div class="when">Newsletter<small>now and then</small></div>
+          <div><h3>Be the first to hear</h3><p>A short note when new circles, workshops and retreats open. Nothing else.</p></div>
+          <div class="inv-news"><button class="btn" type="button" id="inv-news">Keep me posted</button><span class="inv-msg" id="inv-msg" role="status" aria-live="polite" hidden></span></div>
         </div>
       </div>
-    </div>
+      <div class="inv-end">
+        <button class="btn ghost" type="button" id="retake">Retake the questionnaire</button>
+        <button class="btn ghost" type="button" id="invite">Invite a friend to take the mirror</button>
+        <span class="toast" id="toast" role="status" aria-live="polite" hidden></span>
+      </div>
+    </section>
 
     <details class="editor" id="editor">
       <summary>Change my answers</summary>
@@ -1019,6 +1046,7 @@ function finish(fromLink){
   quiz.hidden = true; document.getElementById("q-wait").hidden = true; document.getElementById("envelope").hidden = false; lorenz.start(); window.scrollTo({top:0, behavior:"auto"});
   if (!fromLink && CONFIG.sendToGoogleForm) sendToForm();
   if (!fromLink && mailTo && window.sendCompass) window.sendCompass(mailTo, wantsUpdates);
+  if (window.newsState) window.newsState();
 }
 // records the answers in the existing Google Form, so they keep arriving where they do today
 function sendToForm(){
@@ -1067,13 +1095,6 @@ const lorenz = (function(){
 })();
 window.addEventListener("resize", ()=>{ if (!document.getElementById("envelope").hidden) lorenz.start(); });
 
-// ways to go deeper
-(function(){
-  const list = document.getElementById("waylist");
-  const live = Object.entries(CONFIG.links).filter(([,u])=>/^https:\/\//.test(u));
-  list.innerHTML = live.map(([t,u])=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${t}</a>`).join("");
-  document.getElementById("waynote").hidden = live.length > 0;
-})();
 // the compass is emailed automatically when the questionnaire is finished; one quiet line on the card says so
 (function(){
   if (!/^https:\/\//.test(CONFIG.sendCardEndpoint)) return;
@@ -1092,7 +1113,26 @@ window.addEventListener("resize", ()=>{ if (!document.getElementById("envelope")
     note.hidden = false;
   };
 })();
-document.getElementById("copy-mine").addEventListener("click", ()=>copy(location.href, "Link to your compass copied. Keep it to come back to your result.", document.getElementById("toast")));
+document.getElementById("retake").addEventListener("click", ()=>{ finished = false; started = false; try { history.replaceState(null, "", location.pathname); } catch(e){} location.reload(); });
+// newsletter: one tap, using the address given at the start
+(function(){
+  const btn = document.getElementById("inv-news"), msg = document.getElementById("inv-msg");
+  const say = (t, bad) => { msg.textContent = t; msg.hidden = false; msg.classList.toggle("bad", !!bad); };
+  window.newsState = function(){
+    if (wantsUpdates && mailTo){ btn.hidden = true; say("You are on the list: " + mailTo); }
+    else if (!mailTo){ btn.hidden = true; say("Take the questionnaire with your email address to join the list."); }
+  };
+  btn.addEventListener("click", async ()=>{
+    if (!mailTo || !/^https:\/\//.test(CONFIG.sendCardEndpoint)) return;
+    btn.disabled = true; btn.textContent = "Adding you…";
+    try {
+      const r = await fetch(CONFIG.sendCardEndpoint, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({kind:"updates", name: person, last: lastName, email: mailTo, answers: answers.join(""), updates: true})});
+      let ok = r.ok; try { const j = await r.json(); ok = j.ok === true; } catch(_){}
+      if (!ok) throw new Error();
+      wantsUpdates = true; btn.hidden = true; say("You are on the list: " + mailTo);
+    } catch(e){ btn.disabled = false; btn.textContent = "Keep me posted"; say("That didn't go through. Please try again.", true); }
+  });
+})();
 // a personal link opens the card directly
 (function(){
   const m = /[#&]r=([abc]{20})/.exec(location.hash), n = /[#&]n=([^&]*)/.exec(location.hash);
