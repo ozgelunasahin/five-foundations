@@ -818,9 +818,9 @@ function render(){
   if (allGood){ sk="a"; title=`Your compass <em class="a">holds centre</em>.`; shapeH=`<span class="a">Aligned</span> in all five foundations.`;
     shapeT="Every response you selected was the aligned one." + note; }
   else if (fc.b>=3){ sk="b"; title=`Your compass tips toward <em class="b">controlling</em>.`; shapeH=`<span class="b">Controlling</span> responses led in ${fc.b} of 5 foundations.`;
-    shapeT="Across the sampled situations your most frequent response mode was control: overthinking, resisting, pleasing, shoulding or forcing." + note; }
+    shapeT="Across the sampled situations your most frequent response mode was control. Based on the specific situation, this could surface as overthinking, resisting, pleasing, shoulding or forcing."; }
   else if (fc.c>=3){ sk="c"; title=`Your compass tips toward <em class="c">avoiding</em>.`; shapeH=`<span class="c">Avoiding</span> responses led in ${fc.c} of 5 foundations.`;
-    shapeT="Across the sampled situations your most frequent response mode was avoidance: avoiding, dissociating, withdrawing, drifting or delaying." + note; }
+    shapeT="Across the sampled situations your most frequent response mode was avoidance. Based on the specific situation, this could surface as avoiding, dissociating, withdrawing, drifting or delaying."; }
   else if (fc.a>=3){ sk="a";
     const pull = n.b>n.c ? ["b","a pull to the right"] : n.c>n.b ? ["c","a pull to the left"] : ["x","a pull to both sides"];
     title=`Your compass <em class="a">holds centre</em>, with <em class="${pull[0]}">${pull[1]}</em>.`;
