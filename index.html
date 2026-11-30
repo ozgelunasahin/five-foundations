@@ -361,9 +361,14 @@ details.editor summary::before{border-width:1px}
 .topsum h2{font-size:clamp(22px,2.8vw,30px);font-weight:500;line-height:1.1}
 .topsum .t{margin-top:14px;color:var(--ink-2);font-size:17px;max-width:42em}
 .stage{margin-top:40px;border-top:1px solid var(--ink);padding-top:30px;display:grid;grid-template-columns:minmax(0,1fr);gap:26px 44px;align-items:center}
-.stage.focus{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}
+.stage.focus{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}
 .stage .map{width:100%;max-width:600px;aspect-ratio:auto;height:auto;margin:0 auto;cursor:default}
 .stage.focus .map{max-width:440px;position:sticky;top:20px}
+.zoom{width:100%;max-width:380px;height:auto;display:block;margin:0 0 20px}
+.zoom text{font-family:var(--display);font-weight:700;text-transform:uppercase;fill:var(--ink)}
+.zneedle{transform-box:view-box;transform-origin:200px 215px;transition:transform 1.3s cubic-bezier(.22,1,.36,1)}
+#zoom-leaf{transition:fill .8s ease}
+@media (prefers-reduced-motion:reduce){ .zneedle{transition:none} }
 .map text.dn.big{font-size:15px;letter-spacing:.16em}
 .tabs{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .tabs button{font-family:var(--display);font-size:14px;font-weight:600;border:1px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:999px;padding:9px 16px;cursor:pointer}
@@ -376,7 +381,7 @@ details.editor summary::before{border-width:1px}
 .stage-panel .card h3{font-size:38px}
 .stage-panel .reveal{display:none}
 .glance li[data-key]{cursor:pointer} .glance li[data-key]:hover span.r{text-decoration:underline}
-@media (max-width:860px){ .stage.focus{grid-template-columns:1fr} .stage.focus .map{position:static;max-width:340px} }
+@media (max-width:860px){ .stage.focus{grid-template-columns:1fr} .stage.focus .map{position:static;max-width:340px} .zoom{max-width:300px;margin-inline:auto} }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -439,7 +444,6 @@ details.editor summary::before{border-width:1px}
     <header class="pro-head">
       <p class="who"><span id="who-name">You</span> · <span id="who-date"></span></p>
       <h1 class="title" id="title"></h1>
-      <p class="remind">This compass is drawn from your twenty answers. Each answer came from a real situation, so it shows how your five foundations responded under pressure, not how you respond at your best. A needle pointing up means you stayed aligned. Tipping left means you avoided. Tipping right means you controlled. There is no score. Look for the one or two foundations that tip furthest: that is where to work.</p>
       <p class="sent-note" id="sent-note" role="status" aria-live="polite" hidden></p>
       <div class="shape topsum">
         <h2 id="shape-h"></h2>
@@ -457,7 +461,14 @@ details.editor summary::before{border-width:1px}
     <!-- the five together, on their own; a tab or a tap on a gauge opens one foundation in focus -->
     <div class="stage" id="stage">
       <div class="stage-viz"><svg class="map" viewBox="0 0 400 352" aria-label="Your compass: five foundations, Advancing in the middle" id="map"><g id="nodes"></g></svg></div>
-      <aside class="stage-panel" id="focus-panel" aria-live="polite" hidden></aside>
+      <aside class="stage-panel" id="focus-panel" hidden>
+        <svg class="zoom" id="zoom" viewBox="0 40 400 232" aria-hidden="true">
+          <path d="M 82 215 A 118 118 0 0 1 318 215" fill="none" stroke="var(--ink)" stroke-width="52" stroke-linecap="butt"/>
+          <g class="zneedle" id="zoom-needle"><path id="zoom-leaf" d="M 200 225 Q 170 163 200 65 Q 230 163 200 225 Z" fill="var(--sky)" stroke="var(--paper)" stroke-width="4" stroke-linejoin="round"/></g>
+          <text class="dn big" id="zoom-name" x="200" y="259" text-anchor="middle"></text>
+        </svg>
+        <div id="zoom-card" aria-live="polite"></div>
+      </aside>
       <div class="tabs" id="tabs" role="group" aria-label="Choose a foundation"></div>
     </div>
 
@@ -746,34 +757,33 @@ function mini(p, isEdge){
   return `<g class="dial" data-key="${p.f.key}" role="button" tabindex="0" aria-label="${p.f.name}: ${obs(p.f.key,n)}">${g}</g>`;
 }
 // builds the five dials (and replays the needle swing)
-let focusKey = null;                       // null = the five together; otherwise the foundation in focus
-// one foundation, large: the same gauge, with the needle at that foundation's reading
-function bigGauge(p){
-  const cx = 200, cy = 215, r = 118, n = p.n, lean = n.b - n.c, deg = lean*20;
-  const col = lean > 0 ? COL.b : lean < 0 ? COL.c : (n.b || n.c) ? "var(--mute)" : COL.a;
-  return `<path d="M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}" fill="none" stroke="var(--ink)" stroke-width="52" stroke-linecap="butt"/>` +
-    `<g class="needle${deg?" tick":""}" style="--deg:${deg}deg;transform-origin:${cx}px ${cy}px"><path d="M ${cx} ${cy+10} Q ${cx-30} ${cy-52} ${cx} ${cy-150} Q ${cx+30} ${cy-52} ${cx} ${cy+10} Z" fill="${col}" stroke="var(--paper)" stroke-width="4" stroke-linejoin="round"/></g>` +
-    `<text class="dn big" x="${cx}" y="${cy+44}" text-anchor="middle">${p.f.name}</text>`;
-}
+let focusKey = null;                       // null = the five together; otherwise the foundation shown in the zoom on the right
+// draws the five gauges (and replays their needles sliding into place)
 function drawCompass(){
-  const {perF, edge} = view, stage = document.getElementById("stage"), map = document.getElementById("map"), panel = document.getElementById("focus-panel");
+  const {perF, edge} = view;
+  document.getElementById("nodes").innerHTML = TAB.map(k=>mini(perF.find(q=>q.f.key===k), edge && edge.f.key===k)).join("");
+  showFocus(false);
+}
+// updates the zoom on the right without redrawing the five: its needle slides from where it was to the new reading
+function showFocus(fresh){
+  const {perF} = view, stage = document.getElementById("stage"), panel = document.getElementById("focus-panel");
   const p = focusKey && perF.find(q=>q.f.key===focusKey);
-  if (p){
-    map.setAttribute("viewBox", "0 40 400 232");
-    document.getElementById("nodes").innerHTML = bigGauge(p);
-    panel.innerHTML = view.cards[p.f.key]; panel.hidden = false; stage.classList.add("focus");
-  } else {
-    focusKey = null; map.setAttribute("viewBox", "0 0 400 352");
-    document.getElementById("nodes").innerHTML = TAB.map(k=>mini(perF.find(q=>q.f.key===k), edge && edge.f.key===k)).join("");
-    panel.hidden = true; panel.innerHTML = ""; stage.classList.remove("focus");
-  }
+  document.querySelectorAll("#nodes .dial").forEach(d=>d.classList.toggle("sel", !!p && d.dataset.key===focusKey));
   document.querySelectorAll("#tabs button").forEach(b=>{
-    b.setAttribute("aria-pressed", String((b.dataset.key||null) === focusKey));
+    b.setAttribute("aria-pressed", String((b.dataset.key||null) === (p ? focusKey : null)));
     b.classList.toggle("work", !!(view.work && view.work.includes(b.dataset.key)));
   });
+  if (!p){ focusKey = null; panel.hidden = true; stage.classList.remove("focus"); return; }
+  const n = p.n, lean = n.b - n.c, needle = document.getElementById("zoom-needle");
+  const col = lean > 0 ? COL.b : lean < 0 ? COL.c : (n.b || n.c) ? "var(--mute)" : COL.a;
+  const set = () => { needle.style.transform = `rotate(${lean*20}deg)`; document.getElementById("zoom-leaf").style.fill = col; };
+  if (panel.hidden || fresh){ needle.style.transition = "none"; needle.style.transform = "rotate(0deg)"; panel.hidden = false; stage.classList.add("focus"); needle.getBoundingClientRect(); needle.style.transition = ""; requestAnimationFrame(set); }
+  else set();
+  document.getElementById("zoom-name").textContent = p.f.name;
+  document.getElementById("zoom-card").innerHTML = view.cards[p.f.key];
 }
 function setFocus(k, scroll){
-  focusKey = k || null; drawCompass();
+  focusKey = k || null; showFocus(false);
   if (scroll) document.getElementById("stage").scrollIntoView({behavior:"smooth", block:"start"});
 }
 
