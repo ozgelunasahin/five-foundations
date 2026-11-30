@@ -421,8 +421,11 @@ footer.foot1 p{font-family:var(--display);font-size:12.5px;color:var(--mute);max
 /* ---------- first page: everything on one screen ---------- */
 body:has(#quiz:not([hidden]) #q-intro:not([hidden])){padding-bottom:0}
 .quiz:has(#q-intro:not([hidden])){max-width:1180px;min-height:100vh;min-height:100svh;padding-block:clamp(16px,3.5vh,40px);align-content:center}
-.q-intro{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
-.q-left,.q-right{display:grid;gap:clamp(10px,1.8vh,18px);min-width:0;align-content:center}
+.q-intro{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:stretch}
+.q-left,.q-right{display:grid;gap:clamp(10px,1.8vh,18px);min-width:0;align-content:start}
+/* both columns start on the same line and end on the same line: the title sits at the top, "What this is" rests at the bottom */
+.q-left{grid-template-rows:auto auto auto 1fr} .q-left > .q-text{align-self:end}
+.q-right > .q-text:first-child{border-top:0;padding-top:0}
 .q-intro h1{font-size:clamp(34px,5.2vw,68px);line-height:.98}
 .q-lede{font-size:clamp(17px,1.5vw,20px);line-height:1.4}
 .q-intro .q-text{gap:clamp(6px,1.1vh,10px);border-top:1px solid var(--line);padding-top:clamp(10px,1.6vh,16px)}
