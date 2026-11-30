@@ -396,13 +396,20 @@ details.editor summary::before{border-width:1px}
 .inv-head h2{font-size:clamp(30px,4.6vw,52px);line-height:1.02;font-weight:500;letter-spacing:-0.02em}
 .inv-head p{font-size:20px;color:var(--ink-2)}
 .inv-list{display:grid;border-top:1px solid var(--line)}
-.inv{display:grid;grid-template-columns:190px minmax(0,1fr) auto;gap:24px;align-items:center;padding:26px 0;border-bottom:1px solid var(--line)}
+.inv{display:grid;grid-template-columns:190px minmax(0,1fr) auto;gap:24px;align-items:start;padding:26px 0;border-bottom:1px solid var(--line)}
 .inv > div{min-width:0}
 .inv .when{font-family:var(--display);font-weight:600;font-size:16px;color:var(--sky);line-height:1.25}
 .inv .when small{display:block;font-weight:500;font-size:13px;color:var(--mute);margin-top:2px}
 .inv h3{font-size:24px;font-weight:500;letter-spacing:-0.01em}
 .inv p{font-size:17px;color:var(--ink-2);margin-top:4px;max-width:36em}
 .inv .soon{font-family:var(--display);font-size:13.5px;color:var(--mute);white-space:nowrap}
+.inv-form{display:grid;gap:10px;width:280px;max-width:100%}
+.inv-form label[for="retreat-email"]{display:grid;gap:5px;font-family:var(--display);font-size:13px;font-weight:700;color:var(--ink-2)}
+.inv-form input[type="email"]{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+.inv-form input[type="email"]:focus{outline:none;border-color:var(--ink)}
+.inv-form .send-check{font-size:14.5px}
+.inv-form .btn{justify-self:start}
+.inv-form .inv-msg{text-align:left;max-width:none}
 .inv-news{display:grid;gap:8px;justify-items:end}
 .inv-msg{font-family:var(--display);font-size:13.5px;font-weight:600;color:var(--sky);text-align:right;max-width:240px}
 .inv-msg.bad{color:var(--earth)}
@@ -545,17 +552,17 @@ footer.foot1 p{font-family:var(--display);font-size:12.5px;color:var(--mute);max
         <div class="inv">
           <div class="when">Every Thursday<small>18:45 to 19:30 · online</small></div>
           <div><h3>Weekly circles</h3><p>Meditation, reflection and a little sharing. Open to anyone, whatever your background. Free.</p></div>
-          <a class="btn" id="inv-circle" href="https://luma.com/home" target="_blank" rel="noopener">Join a Thursday circle</a>
+          <a class="btn" id="inv-circle" href="https://luma.com/home" target="_blank" rel="noopener">Join us next Thursday</a>
         </div>
         <div class="inv">
           <div class="when">Retreats<small>dates to be announced</small></div>
           <div><h3>The Core Leadership Experience</h3><p>2.5 days away with 10 to 12 people, and peer circles afterwards. You practise recognising, regulating and reorienting through the Five Foundations, with others, on your real challenges.</p></div>
-          <span class="soon">We will write when dates open</span>
-        </div>
-        <div class="inv">
-          <div class="when">Newsletter<small>now and then</small></div>
-          <div><h3>Be the first to hear</h3><p>A short note when new circles, workshops and retreats open. Nothing else.</p></div>
-          <div class="inv-news"><button class="btn" type="button" id="inv-news">Keep me posted</button><span class="inv-msg" id="inv-msg" role="status" aria-live="polite" hidden></span></div>
+          <form class="inv-form" id="retreat-form" novalidate>
+            <label for="retreat-email">Your email<input type="email" id="retreat-email" autocomplete="email" maxlength="120" required></label>
+            <label class="send-check" for="retreat-news"><input type="checkbox" id="retreat-news"><span>Also send me the newsletter</span></label>
+            <button class="btn" type="submit" id="retreat-btn">Register interest</button>
+            <span class="inv-msg" id="retreat-msg" role="status" aria-live="polite" hidden></span>
+          </form>
         </div>
       </div>
       <div class="inv-end">
@@ -1047,7 +1054,6 @@ function finish(fromLink){
   quiz.hidden = true; document.getElementById("q-wait").hidden = true; document.getElementById("envelope").hidden = false; lorenz.start(); window.scrollTo({top:0, behavior:"auto"});
   if (!fromLink && CONFIG.sendToGoogleForm) sendToForm();
   if (!fromLink && mailTo && window.sendCompass) window.sendCompass(mailTo, wantsUpdates);
-  if (window.newsState) window.newsState();
 }
 // records the answers in the existing Google Form, so they keep arriving where they do today
 function sendToForm(){
@@ -1115,23 +1121,22 @@ window.addEventListener("resize", ()=>{ if (!document.getElementById("envelope")
   };
 })();
 document.getElementById("retake").addEventListener("click", ()=>{ finished = false; started = false; try { history.replaceState(null, "", location.pathname); } catch(e){} location.reload(); });
-// newsletter: one tap, using the address given at the start
+// retreat interest: asks for the address again and is kept in its own list, apart from the newsletter
 (function(){
-  const btn = document.getElementById("inv-news"), msg = document.getElementById("inv-msg");
+  const form = document.getElementById("retreat-form"), email = document.getElementById("retreat-email"), news = document.getElementById("retreat-news"), btn = document.getElementById("retreat-btn"), msg = document.getElementById("retreat-msg");
   const say = (t, bad) => { msg.textContent = t; msg.hidden = false; msg.classList.toggle("bad", !!bad); };
-  window.newsState = function(){
-    if (wantsUpdates && mailTo){ btn.hidden = true; say("You are on the list: " + mailTo); }
-    else if (!mailTo){ btn.hidden = true; say("Take the questionnaire with your email address to join the list."); }
-  };
-  btn.addEventListener("click", async ()=>{
-    if (!mailTo || !/^https:\/\//.test(CONFIG.sendCardEndpoint)) return;
-    btn.disabled = true; btn.textContent = "Adding you…";
+  form.addEventListener("submit", async e=>{
+    e.preventDefault();
+    const v = email.value.trim();
+    if (!EMAIL_RE.test(v)){ say("Please add your email address.", true); email.focus(); return; }
+    if (!/^https:\/\//.test(CONFIG.sendCardEndpoint)) return;
+    btn.disabled = true; btn.textContent = "Sending…"; msg.hidden = true;
     try {
-      const r = await fetch(CONFIG.sendCardEndpoint, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({kind:"updates", name: person, last: lastName, email: mailTo, answers: answers.join(""), updates: true})});
+      const r = await fetch(CONFIG.sendCardEndpoint, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({kind:"retreat", name: person, last: lastName, email: v, answers: answers.join(""), updates: news.checked})});
       let ok = r.ok; try { const j = await r.json(); ok = j.ok === true; } catch(_){}
       if (!ok) throw new Error();
-      wantsUpdates = true; btn.hidden = true; say("You are on the list: " + mailTo);
-    } catch(e){ btn.disabled = false; btn.textContent = "Keep me posted"; say("That didn't go through. Please try again.", true); }
+      btn.textContent = "Registered"; say("Thank you. We will write to " + v + " when retreat dates open.");
+    } catch(err){ btn.disabled = false; btn.textContent = "Register interest"; say("That didn't go through. Please try again.", true); }
   });
 })();
 // a personal link opens the card directly
