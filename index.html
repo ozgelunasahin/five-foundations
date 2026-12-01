@@ -102,7 +102,7 @@ a{color:inherit}
 .dial:focus-visible .halo{stroke:var(--sky);stroke-width:2.5}
 .map text.dn{font-size:10.5px;letter-spacing:.12em;fill:var(--ink-2)}
 .dial.sel text.dn{fill:var(--ink)}
-.map text.edge{font-size:8.5px;letter-spacing:.14em;fill:var(--sky)}
+.map text.edge{font-size:10px;letter-spacing:.14em;fill:var(--sky)}
 svg text{font-family:var(--display);font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;fill:var(--ink)}
 svg text.sub{font-size:9.5px;fill:var(--mute);letter-spacing:.08em;font-weight:700}
 svg text.sub.edge{fill:var(--sky)}
@@ -438,10 +438,10 @@ body:has(#quiz:not([hidden]) #q-intro:not([hidden])){padding-bottom:0}
 @media (max-width:860px){ .quiz:has(#q-intro:not([hidden])){min-height:0;padding-block:28px 48px} .q-intro{grid-template-columns:1fr;gap:22px} }
 /* gauges after Mirko's review: larger names, a coloured word under each, one needle per side */
 :root{--b-col:#95463A;--c-col:#6E6155}
-.map text.dn{font-size:12.5px;font-weight:700;letter-spacing:.16em;fill:var(--ink)}
-.map text.gw{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:none}
+.map text.dn{font-size:13.5px;font-weight:700;letter-spacing:.16em;fill:var(--ink)}
+.map text.gw{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:none}
 .map text.gw.a{fill:#006867} .map text.gw.b{fill:var(--b-col)} .map text.gw.c{fill:var(--c-col)} .map text.gw.x{fill:var(--ink-2)}
-.map text.side{font-size:9.5px}
+.map text.side{font-size:14px;font-weight:700;letter-spacing:.14em;fill:var(--ink-2)}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -527,7 +527,7 @@ body:has(#quiz:not([hidden]) #q-intro:not([hidden])){padding-bottom:0}
 
     <!-- the five together, on their own; a tab or a tap on a gauge opens one foundation in focus -->
     <div class="stage" id="stage">
-      <div class="stage-viz"><svg class="map" viewBox="-108 -34 616 470" aria-label="Your compass: five foundations, Advancing in the middle. Left is avoiding, right is controlling, up is aligned." id="map"><g id="nodes"></g></svg></div>
+      <div class="stage-viz"><svg class="map" viewBox="-150 -44 700 480" aria-label="Your compass: five foundations, Advancing in the middle. Left is avoiding, right is controlling, up is aligned." id="map"><g id="nodes"></g></svg></div>
       <aside class="stage-panel" id="focus-panel" hidden>
         <div id="zoom-card" aria-live="polite"></div>
       </aside>
@@ -834,8 +834,8 @@ function mini(p, isEdge){
   else g += needle((n.b-n.c)*20, n.b ? "var(--b-col)" : n.c ? "var(--c-col)" : NEEDLE);
   const [sw, sc] = gaugeWord(p);
   g += `<text class="dn" x="${cx}" y="${cy+26}" text-anchor="middle">${p.f.name}</text>`;
-  g += `<text class="gw ${sc}" x="${cx}" y="${cy+39}" text-anchor="middle">${sw}</text>`;
-  if (isEdge) g += `<text class="edge" x="${cx}" y="${cy+52}" text-anchor="middle">Start here</text>`;
+  g += `<text class="gw ${sc}" x="${cx}" y="${cy+41}" text-anchor="middle">${sw}</text>`;
+  if (isEdge) g += `<text class="edge" x="${cx}" y="${cy+55}" text-anchor="middle">Start here</text>`;
   return `<g class="dial" data-key="${p.f.key}" role="button" tabindex="0" aria-label="${p.f.name}: ${obs(p.f.key,n)}">${g}</g>`;
 }
 // builds the five dials (and replays the needle swing)
@@ -843,7 +843,7 @@ let focusKey = null;                       // null = the five together; otherwis
 // draws the five gauges (and replays their needles sliding into place)
 function drawCompass(){
   const {perF, edge} = view;
-  const sides = `<text class="side" x="-104" y="198">← AVOIDING</text><text class="side" x="504" y="198" text-anchor="end">CONTROLLING →</text><text class="side up" x="200" y="-16" text-anchor="middle">↑ ALIGNED</text>`;
+  const sides = `<text class="side" x="-146" y="216">← AVOIDING</text><text class="side" x="546" y="216" text-anchor="end">CONTROLLING →</text><text class="side up" x="200" y="-20" text-anchor="middle">↑ ALIGNED</text>`;
   document.getElementById("nodes").innerHTML = sides + TAB.map(k=>mini(perF.find(q=>q.f.key===k), edge && edge.f.key===k)).join("");
   showFocus(false);
 }
