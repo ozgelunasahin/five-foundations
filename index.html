@@ -616,6 +616,7 @@ body:has(#quiz:not([hidden]) #q-intro:not([hidden])){padding-bottom:0}
   </section>
 </div>
 
+<script>window.FF_REVIEW = /[#&?]review\b/.test(location.href);</script>
 <script>
 // ---------- questionnaire: Draft v5.2, verbatim ----------
 const Q = [
@@ -1117,7 +1118,7 @@ function setWho(){
   ["env-name","who-name"].forEach(id=>document.getElementById(id).textContent = nm);
   ["env-date","who-date"].forEach(id=>document.getElementById(id).textContent = today());
 }
-function saveLink(){ if (finished) try { history.replaceState(null, "", "#r=" + answers.join("") + (person ? "&n=" + encodeURIComponent(person) : "")); } catch(e){} }
+function saveLink(){ if (finished) try { history.replaceState(null, "", "#r=" + answers.join("") + (person ? "&n=" + encodeURIComponent(person) : "") + (window.FF_REVIEW ? "&review" : "")); } catch(e){} }
 function finish(fromLink){
   if (!fromLink) answers = given.slice();
   finished = true; setWho(); render(); syncEditor(); saveLink();
@@ -1217,3 +1218,72 @@ document.getElementById("retake").addEventListener("click", ()=>{ finished = fal
 window.addEventListener("beforeunload", e=>{ if (started && !finished){ e.preventDefault(); e.returnValue = ""; } });
 
 </script>
+<!-- Review layer: appears only when the address ends with &review; comments stay in that browser -->
+<style>
+#rv-bar[hidden]{display:none!important}
+#rv-bar{position:fixed;right:18px;bottom:18px;z-index:9999;display:flex;gap:8px;font-family:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif}
+#rv-bar button,#rv-box button{font:inherit;font-size:14px;font-weight:600;border:1px solid #1F1B18;background:#fff;color:#1F1B18;border-radius:999px;padding:9px 16px;cursor:pointer}
+#rv-bar button.on,#rv-box button.go{background:#1F1B18;color:#fff}
+body.rv-on *{cursor:crosshair!important}
+body.rv-on #rv-bar *,body.rv-on #rv-box *,body.rv-on #rv-list *{cursor:auto!important}
+.rv-pin{position:absolute;z-index:9990;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#95463A;color:#fff;font:700 13px/26px "Helvetica Neue",Arial,sans-serif;text-align:center;cursor:pointer!important;box-shadow:0 0 0 2px #fff}
+#rv-box{position:absolute;z-index:9995;width:300px;background:#fff;border:1px solid #1F1B18;border-radius:10px;padding:12px;display:grid;gap:8px;font-family:"Helvetica Neue",Arial,sans-serif}
+#rv-box textarea{font:15px/1.4 "Helvetica Neue",Arial,sans-serif;width:100%;min-height:84px;border:1px solid #E3E0DB;border-radius:6px;padding:8px;resize:vertical}
+#rv-box div{display:flex;gap:6px;justify-content:flex-end}
+#rv-list{position:fixed;right:18px;bottom:70px;z-index:9998;width:340px;max-height:60vh;overflow:auto;background:#fff;border:1px solid #1F1B18;border-radius:10px;padding:12px 14px;font:14px/1.4 "Helvetica Neue",Arial,sans-serif;color:#1F1B18}
+#rv-list h4{margin:0 0 8px;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+#rv-list li{margin:0 0 10px;list-style:none;border-top:1px solid #E3E0DB;padding-top:8px;cursor:pointer!important}
+#rv-list ol{margin:0;padding:0} #rv-list small{color:#7F756B;display:block}
+</style>
+<div id="rv-bar" hidden><button id="rv-toggle" type="button">Add comments</button><button id="rv-show" type="button">Comments (0)</button><button id="rv-save" type="button">Save to file</button></div>
+<script>
+(function(){
+  // only shown when the address ends with &review; everyone else gets the page without it
+  if (!window.FF_REVIEW){ document.getElementById("rv-bar").remove(); return; }
+  document.getElementById("rv-bar").hidden = false;
+  const KEY = "ff-results-review-comments"; let on = false, notes = [];
+  try { notes = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(notes)); } catch(e){} };
+  const mine = el => el.closest && el.closest("#rv-bar,#rv-box,#rv-list,.rv-pin");
+  const path = el => { const p = []; while (el && el !== document.body){ if (el.id){ p.unshift("#"+CSS.escape(el.id)); break; } const i = [...el.parentNode.children].indexOf(el)+1; p.unshift(el.tagName.toLowerCase()+":nth-child("+i+")"); el = el.parentNode; } return p.join(" > "); };
+  const result = () => (location.hash.match(/r=([abc]{20})/)||[])[1] || "";
+  const section = el => { const t = document.querySelector("#tabs [aria-pressed='true'], #tabs .on"); const h = el.closest("section,details,header,.stage"); return [(h && (h.id || h.className.split(" ")[0])) || "", t ? "tab: "+t.textContent.trim() : ""].filter(Boolean).join(" · "); };
+  function draw(){
+    document.querySelectorAll(".rv-pin").forEach(p=>p.remove());
+    notes.forEach((n,i)=>{ let el = null; try { el = document.querySelector(n.path); } catch(e){}
+      if (!el || n.result !== result()) return; const r = el.getBoundingClientRect(); if (!r.width && !r.height) return;
+      const pin = document.createElement("div"); pin.className = "rv-pin"; pin.textContent = i+1; pin.title = n.text;
+      pin.style.left = (r.left + scrollX + r.width*n.fx) + "px"; pin.style.top = (r.top + scrollY + r.height*n.fy) + "px";
+      pin.addEventListener("click", e=>{ e.stopPropagation(); edit(i, pin.offsetLeft, pin.offsetTop); }); document.body.appendChild(pin); });
+    document.getElementById("rv-show").textContent = "Comments ("+notes.length+")";
+    const l = document.getElementById("rv-list"); if (l) list(true);
+  }
+  function edit(i, x, y, fresh){
+    const old = document.getElementById("rv-box"); if (old) old.remove();
+    const box = document.createElement("div"); box.id = "rv-box"; box.style.left = Math.min(x+16, scrollX+innerWidth-330)+"px"; box.style.top = (y+16)+"px";
+    box.innerHTML = '<textarea placeholder="Your comment"></textarea><div><button type="button" data-a="del">'+(fresh?"Cancel":"Delete")+'</button><button type="button" class="go" data-a="ok">Save</button></div>';
+    document.body.appendChild(box); const ta = box.querySelector("textarea"); ta.value = notes[i].text; ta.focus();
+    box.addEventListener("click", e=>{ e.stopPropagation(); const a = e.target.dataset.a; if (!a) return;
+      if (a === "ok" && ta.value.trim()) notes[i].text = ta.value.trim(); else if (a === "del" || !ta.value.trim()) notes.splice(i,1);
+      save(); box.remove(); draw(); });
+  }
+  function list(refresh){
+    let l = document.getElementById("rv-list"); if (l && !refresh){ l.remove(); return; } if (!l){ l = document.createElement("div"); l.id = "rv-list"; document.body.appendChild(l); }
+    l.innerHTML = "<h4>Comments</h4>" + (notes.length ? "<ol>"+notes.map((n,i)=>'<li data-i="'+i+'"><b>'+(i+1)+".</b> "+n.text.replace(/</g,"&lt;")+"<small>"+n.where+(n.result!==result()?" · on another result":"")+" · “"+n.on.replace(/</g,"&lt;")+"”</small></li>").join("")+"</ol>" : "None yet. Click “Add comments”, then click anything on the page.");
+    l.onclick = e=>{ const li = e.target.closest("li"); if (!li) return; const p = [...document.querySelectorAll(".rv-pin")].find(x=>x.textContent == (+li.dataset.i+1)); if (p) p.scrollIntoView({block:"center",behavior:"smooth"}); };
+  }
+  document.addEventListener("click", e=>{
+    if (!on || mine(e.target)) return; e.preventDefault(); e.stopPropagation();
+    const el = e.target, r = el.getBoundingClientRect();
+    notes.push({ text:"", path:path(el), fx:(e.clientX-r.left)/(r.width||1), fy:(e.clientY-r.top)/(r.height||1), on:(el.textContent||el.getAttribute("aria-label")||el.tagName).trim().replace(/\s+/g," ").slice(0,70), where:section(el), result:result(), when:new Date().toISOString().slice(0,16) });
+    draw(); edit(notes.length-1, e.pageX, e.pageY, true);
+  }, true);
+  document.getElementById("rv-toggle").addEventListener("click", e=>{ on = !on; document.body.classList.toggle("rv-on", on); e.target.classList.toggle("on", on); e.target.textContent = on ? "Done commenting" : "Add comments"; });
+  document.getElementById("rv-show").addEventListener("click", ()=>list(false));
+  document.getElementById("rv-save").addEventListener("click", ()=>{
+    const txt = "Results page comments, saved "+new Date().toLocaleString()+"\n\n" + notes.map((n,i)=>(i+1)+". "+n.text+"\n   where: "+n.where+" | on: \""+n.on+"\" | result: "+n.result+" | element: "+n.path).join("\n\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt],{type:"text/plain"})); a.download = "results-page-comments.txt"; a.click(); });
+  addEventListener("resize", draw); setInterval(draw, 1200); draw();
+})();
+</script>
+
