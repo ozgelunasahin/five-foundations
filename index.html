@@ -927,7 +927,9 @@ function render(){
     title=`Your compass <em class="a">holds centre</em>, with <em class="${pull[0]}">${pull[1]}</em>.`;
     shapeH=`<span class="a">Aligned</span> responses led in ${fc.a} of 5 foundations.`;
     shapeT=(specific || "Aligned was your most frequent response across the sampled situations.") + note; }
-  else { sk="x"; title=`Your compass <em class="x">swings both ways</em>.`; shapeH=`Both <span class="b">controlling</span> and <span class="c">avoiding</span> patterns appeared.`;
+  else { sk="x"; title=`Your compass shows both <em class="b">controlling</em> and <em class="c">avoiding</em>.`;
+    const parts = [["b","Controlling",fc.b],["c","Avoiding",fc.c],["x","Both equally",fc.x],["a","Aligned",fc.a]].filter(q=>q[2]);
+    shapeH = join(parts.map((q,ix)=>`<span class="${q[0]}">${ix?q[1].toLowerCase():q[1]}</span>${ix?"":" led"} in ${q[2]}`)) + " of 5 foundations.";
     shapeT=(specific || "Your answers moved between aligned, controlling and avoiding from one foundation to the next.") + note; }
   document.getElementById("title").innerHTML = title;
   document.getElementById("shape-h").innerHTML = shapeH;
