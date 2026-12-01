@@ -927,9 +927,12 @@ function render(){
     title=`Your compass <em class="a">holds centre</em>, with <em class="${pull[0]}">${pull[1]}</em>.`;
     shapeH=`<span class="a">Aligned</span> responses led in ${fc.a} of 5 foundations.`;
     shapeT=(specific || "Aligned was your most frequent response across the sampled situations.") + note; }
-  else { sk="x"; title=`Your compass shows both <em class="b">controlling</em> and <em class="c">avoiding</em>.`;
-    const parts = [["b","Controlling",fc.b],["c","Avoiding",fc.c],["x","Both equally",fc.x],["a","Aligned",fc.a]].filter(q=>q[2]);
-    shapeH = join(parts.map((q,ix)=>`<span class="${q[0]}">${ix?q[1].toLowerCase():q[1]}</span>${ix?"":" led"} in ${q[2]}`)) + " of 5 foundations.";
+  else { sk="x"; title=`You apply both <em class="b">controlling</em> and <em class="c">avoiding</em> patterns, rather than trusting.`;
+    // the line under it names the person's own words on each side (from foundations where a side led or both appeared equally)
+    const side = m => perF.filter(p=>p.fam===m || p.fam==="x").map(p=>lw(p.f.key,m));
+    const sb = side("b"), sc = side("c");
+    shapeH = (sb.length && sc.length) ? `Here: <span class="b">${join(sb)}</span> on one side, <span class="c">${join(sc)}</span> on the other.`
+           : `Here: <span class="${sb.length?"b":"c"}">${join(sb.length?sb:sc)}</span>, next to foundations that were aligned.`;
     shapeT=(specific || "Your answers moved between aligned, controlling and avoiding from one foundation to the next.") + note; }
   document.getElementById("title").innerHTML = title;
   document.getElementById("shape-h").innerHTML = shapeH;
