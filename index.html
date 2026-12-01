@@ -993,12 +993,16 @@ function render(){
 
   // practice rhythm, matched to the edge
   const ePoles = edge.fam==="x" ? ["b","c"] : edge.fam==="a" ? ["b","c"].filter(k=>edge.n[k]) : [edge.fam];
-  document.getElementById("step-recognise").textContent = allGood
+  // the Daily and In-the-moment steps follow the result: one line for each foundation to work on (up to two), each with its own small move
+  const LITTLE = {open:"Open up a little", grounded:"Ground a little", connected:"Connect a little", directed:"Choose a little", advancing:"Advance a little"};
+  const sidesOf = p => ["b","c"].filter(k=>p.n[k]).sort((x,y)=>p.n[y]-p.n[x]);
+  const moveOf = p => p.f.t[p.fam==="a" ? sidesOf(p)[0] : p.fam].move;
+  document.getElementById("step-recognise").innerHTML = allGood
     ? "Once or twice a day, notice which foundation you are acting from. Recognition keeps it available."
-    : `Once or twice a day, name the contraction as it arises in ${edge.f.name}: ${ePoles.map(k=>`“I notice I am ${eW[k].toLowerCase()} right now.”`).join(" or ")} No fixing. Recognition itself loosens the grip.`;
-  document.getElementById("step-choose").textContent = allGood
+    : "Once or twice a day, name it as it arises. " + focus.map(p=>`In <b>${p.f.name}</b>: ${sidesOf(p).map(k=>`“I notice I am ${WORDS[p.f.key][k].toLowerCase()} right now.”`).join(" or ")}`).join(" ") + " No fixing. Recognition itself loosens the grip.";
+  document.getElementById("step-choose").innerHTML = allGood
     ? "When pressure rises, feel for the aligned response before you act. One breath is enough."
-    : `Once it is named, the aligned form of ${edge.f.name} is one breath away. Try a smaller version of it: ${edge.f.t[edge.fam==="a" ? ePoles[0] : edge.fam].move}`;
+    : "Once it is named, try a small move and let the foundation do its work. " + focus.map(p=>`<b>${LITTLE[p.f.key]}:</b> ${moveOf(p)}`).join(" ");
 }
 
 // ---------- interactions ----------
