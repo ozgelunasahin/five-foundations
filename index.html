@@ -513,13 +513,6 @@ body:has(#quiz:not([hidden]) #q-intro:not([hidden])){padding-bottom:0}
       <p class="sent-note" id="sent-note" role="status" aria-live="polite" hidden></p>
       <div class="shape topsum">
         <h2 id="shape-h"></h2>
-        <div class="axis-row"><span class="c">← Avoiding</span><span class="a">Aligned</span><span class="b">Controlling →</span></div>
-        <div class="bar" id="bar"></div>
-        <div class="counts">
-          <div class="count c"><div class="n" id="n-c">0</div><div class="l">Avoiding</div><div class="s">avoiding, dissociating, withdrawing, drifting, delaying</div></div>
-          <div class="count a"><div class="n" id="n-a">0</div><div class="l">Aligned</div><div class="s">curious, grounded, authentic, directed, engaged</div></div>
-          <div class="count b"><div class="n" id="n-b">0</div><div class="l">Controlling</div><div class="s">overthinking, resisting, pleasing, shoulding, forcing</div></div>
-        </div>
         <p class="t" id="shape-t"></p>
         <p class="t">The situations are the moments the twenty prompts asked about: being contradicted, facing real uncertainty, pressure that will not let up, a request you would rather refuse, priorities that conflict, an opportunity, a success. You answered each one from a real, recent example of your own.</p>
       </div>
@@ -822,6 +815,15 @@ function gaugeWord(p){
   if (p.fam === "x") return ["bouncing", "x"];
   return [lc(W[p.fam]), p.fam];
 }
+// the tags in the focus view: one label, or one tag per side when both controlling and avoiding answers were given
+function tags(p, L){
+  const n = p.n, W = WORDS[p.f.key];
+  if (!(n.b && n.c)) return `<span class="chip ${p.fam}">${L.label}</span>`;
+  const soft = p.fam === "a" ? "Slightly " : "";
+  const cap = t => soft ? soft + t.toLowerCase() : t;
+  const sides = [["b",n.b],["c",n.c]].sort((x,y)=>y[1]-x[1]).map(q=>`<span class="chip ${q[0]}">${cap(W[q[0]])}</span>`).join("");
+  return (p.fam === "a" ? `<span class="chip a">${W.a}</span>` : "") + sides;
+}
 function mini(p, isEdge){
   // a bold gauge: a thick dark arc and one leaf-shaped needle that tips toward the side the four answers leaned to
   const [cx,cy] = POS[p.f.key], r = 34, n = p.n; let g = "";
@@ -905,7 +907,7 @@ function render(){
   let ctrl = say("b",true), avoid = say("c",true); const bounce = perF.filter(p=>p.fam==="x");
   const soft = !ctrl.length && !avoid.length && !bounce.length;          // every foundation counted as aligned: name the lighter pulls
   if (soft){ ctrl = say("b",false); avoid = say("c",false); }
-  const lead = soft ? "Where your answers were not aligned, you tended to " : "In these situations you tended to ";
+  const lead = soft ? "Where your answers were not aligned, you tended to " : "In the twenty situations you answered about, you tended to ";
   let specific = "";
   if (ctrl.length && avoid.length) specific = `${lead}${join(ctrl)}, while you also tended to ${join(avoid)}.`;
   else if (ctrl.length || avoid.length) specific = `${lead}${join(ctrl.length?ctrl:avoid)}.`;
@@ -938,8 +940,6 @@ function render(){
   document.getElementById("title").innerHTML = title;
   document.getElementById("shape-h").innerHTML = shapeH;
   document.getElementById("shape-t").textContent = shapeT;
-  document.getElementById("bar").innerHTML = `<i class="c" style="width:${n.c*5}%"></i><i class="a" style="width:${n.a*5}%"></i><i class="b" style="width:${n.b*5}%"></i>`;
-  ["a","b","c"].forEach(k=> document.getElementById("n-"+k).textContent = n[k]);
 
   const eW = WORDS[edge.f.key];
 
@@ -972,7 +972,7 @@ function render(){
     <article class="card ${p.fam}${isEdge?" begin":""}${exp?" open":""}" id="card-${p.f.key}">
       <div class="sum">
         <div class="head"><h3>${p.f.name}</h3><p class="ess">${p.f.ess}</p></div>
-        <div class="chips"><span class="chip ${p.fam}">${L.label}</span>${isEdge?'<span class="chip edge">Start here</span>':""}</div>
+        <div class="chips">${tags(p, L)}${isEdge?'<span class="chip edge">Start here</span>':""}</div>
         <p class="four">Of your four answers here: ${[p.n.c&&`<b class="c">${p.n.c} ${W.c.toLowerCase()}</b>`, p.n.a&&`<b class="a">${p.n.a} ${W.a.toLowerCase()}</b>`, p.n.b&&`<b class="b">${p.n.b} ${W.b.toLowerCase()}</b>`].filter(Boolean).join(", ")}.</p>
         <p class="voice ${p.fam}">“${t.voice}”</p>
         <p class="hook">${hook}</p>
