@@ -436,6 +436,12 @@ body:has(#quiz:not([hidden]) #q-intro:not([hidden])){padding-bottom:0}
 .q-intro .q-fields input{padding:8px 11px;font-size:16px}
 .q-intro .send-check{font-size:14.5px;max-width:none} .q-intro .send-small{font-size:13px;max-width:none}
 @media (max-width:860px){ .quiz:has(#q-intro:not([hidden])){min-height:0;padding-block:28px 48px} .q-intro{grid-template-columns:1fr;gap:22px} }
+/* gauges after Mirko's review: larger names, a coloured word under each, one needle per side */
+:root{--b-col:#95463A;--c-col:#6E6155}
+.map text.dn{font-size:12.5px;font-weight:700;letter-spacing:.16em;fill:var(--ink)}
+.map text.gw{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:none}
+.map text.gw.a{fill:#006867} .map text.gw.b{fill:var(--b-col)} .map text.gw.c{fill:var(--c-col)} .map text.gw.x{fill:var(--ink-2)}
+.map text.side{font-size:9.5px}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -521,7 +527,7 @@ body:has(#quiz:not([hidden]) #q-intro:not([hidden])){padding-bottom:0}
 
     <!-- the five together, on their own; a tab or a tap on a gauge opens one foundation in focus -->
     <div class="stage" id="stage">
-      <div class="stage-viz"><svg class="map" viewBox="-108 -34 616 440" aria-label="Your compass: five foundations, Advancing in the middle. Left is avoiding, right is controlling, up is aligned." id="map"><g id="nodes"></g></svg></div>
+      <div class="stage-viz"><svg class="map" viewBox="-108 -34 616 470" aria-label="Your compass: five foundations, Advancing in the middle. Left is avoiding, right is controlling, up is aligned." id="map"><g id="nodes"></g></svg></div>
       <aside class="stage-panel" id="focus-panel" hidden>
         <div id="zoom-card" aria-live="polite"></div>
       </aside>
@@ -532,14 +538,14 @@ body:has(#quiz:not([hidden]) #q-intro:not([hidden])){padding-bottom:0}
 
     <details class="gloss">
       <summary>How to read the compass</summary>
-      <p>The compass shows all five foundations at once, with Advancing in the middle. Each foundation is one gauge with one needle. Each foundation had four prompts, and every answer moves the needle one step: to the left for an avoiding answer, to the right for a controlling one. An aligned answer does not move it. So a needle pointing straight up means your answers were aligned, and the further it tips, the more your answers went to that side.</p>
-      <p>One thing a single needle cannot show: if you gave avoiding and controlling answers in the same foundation, they pull against each other, and the needle can sit upright even though the answers were not aligned. Tap a gauge, or its name below the compass, to open that foundation. It shows how your four answers were spread, and what to try.</p>
+      <p>The compass shows all five foundations at once, with Advancing in the middle. Each foundation is one gauge. Each foundation had four prompts, and every answer moves a needle one step: to the left for an avoiding answer, to the right for a controlling one. An aligned answer does not move it. So a needle pointing straight up means your answers were aligned, and the further it tips, the more your answers went to that side.</p>
+      <p>If you gave avoiding and controlling answers in the same foundation, the gauge shows two needles, one for each side. The word under each name says the same in short. Tap a gauge, or its name below the compass, to open that foundation. It shows how your four answers were spread, and what to try.</p>
       <dl>
         <div><dt class="a">Aligned · up</dt><dd>The foundation was available in that situation: curious, grounded, authentic, directed or engaged.</dd></div>
         <div><dt class="c">Avoiding · left</dt><dd>The neglecting side. It can show as avoiding, dissociating, withdrawing, drifting or delaying.</dd></div>
         <div><dt class="b">Controlling · right</dt><dd>The clinging side. It can show as overthinking, resisting, pleasing, shoulding or forcing.</dd></div>
-        <div><dt>Shadow</dt><dd>Three of the four answers were aligned and one sat on a side. The needle tips one step.</dd></div>
-        <div><dt>Bouncing</dt><dd>Both sides appeared across the four situations. With two of each, both appeared equally, and the needle rests upright.</dd></div>
+        <div><dt>Shadow</dt><dd>Three of the four answers were aligned and one sat on a side. The needle tips one step, and the word reads “slightly …”.</dd></div>
+        <div><dt>Bouncing</dt><dd>Both sides appeared across the four situations, so the gauge shows two needles. It is likely that you move between the two strategies.</dd></div>
       </dl>
       <p>The counts describe which responses you selected across four prompts. They do not measure how intense an experience is, how stable it is over time, or a developmental stage. Mixed answers within a foundation are not noise. They often show a foundation that depends on the situation, or one in transition.</p>
     </details>
@@ -559,7 +565,7 @@ body:has(#quiz:not([hidden]) #q-intro:not([hidden])){padding-bottom:0}
           <div class="steps" style="margin-top:12px">
             <div class="step"><small>Daily</small><b>Recognise</b><p id="step-recognise"></p></div>
             <div class="step"><small>In the moment</small><b>Choose</b><p id="step-choose"></p></div>
-            <div class="step"><small>Weekly</small><b>Re-author</b><p>One reflective hour on the edge your compass points to, alone or with someone. A coach, a trusted peer or a partner who knows you well will see things you cannot.</p></div>
+            <div class="step"><small>Weekly</small><b>Re-author</b><p>One reflective hour on the foundation your compass points to, alone or with someone. A coach, a trusted peer or a partner who knows you well will see things you cannot.</p></div>
             <div class="step"><small>Quarterly</small><b>Re-mirror</b><p>Take the questionnaire again and compare. The signature does shift, sometimes within months, sometimes within years.</p></div>
           </div>
         </div>
@@ -648,11 +654,11 @@ const ITEMW = [
  {a:"staying present with your own view intact", b:"attending to their feelings over your own view", c:"creating distance"},
  {a:"saying it plainly and warmly", b:"softening it, or working the relationship afterwards", c:"staying quiet"},
  {a:"checking what is true for you", b:"saying yes and making it work", c:"saying yes, then under-delivering"},
- {a:"staying in contact", b:"working the situation or pressing harder", c:"withdrawing and waiting"},
+ {a:"staying in contact", b:"managing the connection", c:"withdrawing and waiting"},
  {a:"a clear felt sense that is yours", b:"knowing what you should want", c:"not sure yet"},
- {a:"making the choice you can stand behind", b:"doing both at a high standard", c:"letting it resolve itself"},
+ {a:"making the choice you can stand behind", b:"burning yourself to prove you can do both", c:"letting it resolve itself"},
  {a:"values you chose and can name", b:"expectations and shoulds", c:"whatever was loudest"},
- {a:"naming it and taking the direct step", b:"building the case and waiting on agreement", c:"creating conditions and waiting"},
+ {a:"naming it and taking the direct step", b:"over-explaining and defending until others agree", c:"creating conditions and waiting"},
  {a:"moving on it and enjoying the doing", b:"pushing hard, sometimes past helpful", c:"waiting for a right moment"},
  {a:"letting it land", b:"already on the next thing", c:"not sure it counts"},
  {a:"taking the step with some fear present", b:"over-preparing and over-delivering", c:"finding reasons it is not for you"},
@@ -673,38 +679,38 @@ const F = [
  {key:"open", name:"Open", pos:[200,58], ess:"Meeting reality, complexity and uncertainty with curiosity and a willingness to update.",
   clusters:[["When someone challenged you or said you were wrong",[0,2]],["When there was no settled answer",[1,3]]],
   t:{
-   a:{voice:"I do not need to know yet. I can explore.", feel:"This may feel spacious and alert, able to stay with not-knowing. You may ask genuine questions, listen to disagreement and update your view.",
+   a:{voice:"I do not need to know yet. I can explore.", feel:"This may feel like wonder: an open, unforced curiosity that does not need an answer yet. You can stay with not-knowing, ask genuine questions, listen to disagreement and update your view.",
       q:"What did I expect to see here, and what surprised me?", move:"Notice what kept curiosity available, so you can find it again under more pressure."},
-   b:{voice:"I need to be sure before I move.", feel:"This may feel like thoughts that keep returning and are hard to settle. You may research, revisit arguments or look for further assurance, and find it difficult to decide what is enough.",
+   b:{voice:"I need to be sure before I move.", feel:"This may feel like thoughts that keep returning and are hard to settle. You may research, revisit arguments or look for further assurance, and find it difficult to decide what is enough. Curiosity can turn forced here: asking in order to be sure, rather than in order to see.",
       q:"What would I do here if I could not be sure?", move:"let the question sit for one breath before you check again."},
    c:{voice:"Better not open that up.", feel:"Relief may come from not engaging with the question. You may change the subject, postpone the follow-up or prefer the familiar explanation.",
       q:"What am I not looking at?", move:"ask one more question before you move on."},
-   x:{voice:"Part of me wants certainty. Part would rather not look.", feel:"Both strategies appeared equally: in some situations a pull to solve the uncertainty, in others a pull to look away.",
-      q:"Which situation made me dig in, and which made me leave? What was different?", move:"name which of the two it is, then take one breath before you act."}
+   x:{voice:"Part of me wants certainty. Part would rather not look.", feel:"Both strategies appeared equally: in some situations a pull to solve the uncertainty, in others a pull to look away. It is likely that you bounce between the two.",
+      q:"Do I recognise bouncing between the two: trying to think my way to certainty, and looking away when that does not work, rather than staying curious? Which situation made me dig in, and which made me leave? What was different?", move:"name which of the two it is, then take one breath before you act."}
   }},
  {key:"grounded", name:"Grounded", pos:[200,378], ess:"Being present in the body and with reality; accepting what is.",
   clusters:[["When nothing outside was pressing",[0,2]],["When reality pressed in a way you did not want",[1,3]]],
   t:{
    a:{voice:"I can accept what is true and still stand for what matters.", feel:"This may feel present and centred, able to stay with reality without bracing against it. You may hold a clear boundary, acknowledge what is, and adjust when adjusting serves.",
       q:"What helps me stay in contact with myself when the pressure rises?", move:"Notice what kept this steadiness available, so you can find it again under more pressure."},
-   b:{voice:"I do not want this. It has to change.", feel:"This may feel braced against what is, and hard to soften or settle. Around rest and the body it can be less a resistance than a carried tension that is difficult to put down.",
-      q:"What am I holding that I have not been able to put down?", move:"feel your feet on the floor and notice where the tension sits, without trying to release it."},
-   c:{voice:"Better not feel this too closely.", feel:"This may feel flat or muted rather than truly rested. You may keep moving, or explain things to yourself, rather than notice how they feel.",
-      q:"Where am I in my body right now? What is one sensation I can name?", move:"name one sensation: feet, breath, weight."},
-   x:{voice:"Sometimes I fight it. Sometimes I go away.", feel:"Both strategies appeared equally: moments of bracing against what is, and moments of checking out. Neither is quite rest.",
-      q:"What happens just before bracing tips into absence?", move:"name which of the two it is, then feel your feet on the floor for one breath."}
+   b:{voice:"This cannot be. I will not move until it has changed.", feel:"This may feel braced against what is, and hard to soften or settle. Around rest and the body it can be less a resistance than a carried tension that is difficult to put down.",
+      q:"What am I holding that I have not been able to put down?", move:"move your body: stand up, take a few steps or loosen your shoulders, and let one breath soften the brace."},
+   c:{voice:"Better not feel this too closely. This needs to change before I can be with it.", feel:"This may feel flat or muted rather than truly rested. You may keep moving, or explain things to yourself, rather than notice how they feel.",
+      q:"Where am I in my body right now? What is one sensation I can name?", move:"put your feet on the ground and name one sensation: feet, breath, weight."},
+   x:{voice:"Sometimes I fight it. Sometimes I go away.", feel:"Both strategies appeared equally: moments of bracing against what is, and moments of checking out. Neither is quite rest. It is likely that you bounce between the two.",
+      q:"Do I recognise bouncing between the two: bracing against what is, and checking out when that does not work, rather than accepting what is? What happens just before bracing tips into absence?", move:"name which of the two it is. If you are bracing, move. If you have gone absent, feel your feet on the ground."}
   }},
  {key:"connected", name:"Connected", pos:[56,218], ess:"Authentic, caring contact with others while staying true to your own perspective and boundaries.",
   clusters:[["When someone’s upset or request called on you",[0,2]],["When you disagreed in the moment",[1]],["When your place in a relationship or group was shifting",[3]]],
   t:{
-   a:{voice:"I can stay connected and still be myself.", feel:"This may feel like warm contact without losing yourself. You may listen, disagree warmly, say your limits and stay in the conversation.",
+   a:{voice:"I can stay connected and still be myself.", feel:"This may feel like honest, trusting contact: warm, without losing yourself. The connection does not depend on the content or the state of the debate. You may listen, disagree, say your limits and stay in the conversation.",
       q:"What would I want this person to understand about me right now?", move:"Notice what let you be both honest and caring, so you can find it again under more pressure."},
-   b:{voice:"I should keep them happy.", feel:"This may feel torn between wanting to be liked and being honest. You may say yes too quickly, dilute a disagreement or watch closely how others react.",
+   b:{voice:"I should keep them happy.", feel:"This may feel torn between wanting to be liked and being honest. You may say yes too quickly, dilute a disagreement, watch closely how others react, or strategise about how to bring them round rather than say what you need.",
       q:"What is my state, my need, my worry and my wish right now? Can I say one of them out loud?", move:"one truthful sentence about what you actually think."},
    c:{voice:"Better keep my distance.", feel:"This may feel like being on the sidelines, guarded. You may stay quiet, postpone the difficult conversation or treat distance as the easier option.",
       q:"What would I say if saying it could not damage anything?", move:"one sentence said out loud to the person it concerns."},
-   x:{voice:"Part of me wants approval. Part wants distance.", feel:"Both strategies appeared equally: in some situations a pressure to please or manage, in others a wish to withdraw.",
-      q:"What did I not say, and to whom?", move:"name which of the two it is, then say one truthful sentence."}
+   x:{voice:"Part of me wants approval. Part wants distance.", feel:"Both strategies appeared equally: in some situations a pressure to please or manage, in others a wish to withdraw. It is likely that you bounce between the two.",
+      q:"Do I recognise bouncing between the two: managing or pleasing, and withdrawing when that does not work, rather than trusting the connection? What did I not say, and to whom?", move:"name which of the two it is, then say one truthful sentence."}
   }},
  {key:"directed", name:"Directed", pos:[344,218], ess:"Knowing and choosing an inner direction rooted in values, purpose and intention you own.",
   clusters:[["What you want from the next year",[0]],["Where shoulds showed up",[1,2]],["Committing to a direction",[3]]],
@@ -715,8 +721,8 @@ const F = [
       q:"If I let go of every must and should, what would I want?", move:"ask what you would want here if nobody were watching."},
    c:{voice:"Maybe things will become clear on their own.", feel:"This may feel like being pulled along by events. You may let schedules and other people set the priorities, or wait for clarity to arrive from outside. Not knowing yet can also be honest exploration.",
       q:"When did I last feel pulled toward something? What was it?", move:"name one preference, even a small one."},
-   x:{voice:"Sometimes I follow shoulds. Sometimes I wait.", feel:"Both strategies appeared equally: pulled by shoulds in some situations, losing the thread in others.",
-      q:"What is one thing I would still choose if nobody expected it and nothing was urgent?", move:"name which of the two it is, then name one thing you want."}
+   x:{voice:"Sometimes I follow shoulds. Sometimes I wait.", feel:"Both strategies appeared equally: pulled by shoulds in some situations, losing the thread in others. It is likely that you bounce between the two.",
+      q:"Do I recognise bouncing between the two: proving or defending a point, and drifting when that does not work, rather than standing firm with my conviction? What is one thing I would still choose if nobody expected it and nothing was urgent?", move:"name which of the two it is, then name one thing you want."}
   }},
  {key:"advancing", name:"Advancing", pos:[200,218], ess:"Focused, joyful and sustainable action within what you can influence.",
   clusters:[["Seeing something that needs doing",[0]],["After a success",[1]],["Facing an opportunity to step up",[2]],["Your energy and what it is for",[3]]],
@@ -727,8 +733,8 @@ const F = [
       q:"What can I actually influence here? Is this effort still mine?", move:"one chosen pause before the next thing."},
    c:{voice:"The time is not right yet.", feel:"This may feel hesitant. Waiting briefly eases the discomfort while progress stays out of reach. You may plan, discuss and wait for a better moment. The four prompts look at different things, so read each of your four answers on its own.",
       q:"What is the smallest step inside my influence that I could enjoy today?", move:"one step small enough to take today."},
-   x:{voice:"Sometimes I force it. Sometimes I put it off.", feel:"Both strategies appeared equally: a pull to force in some situations and to postpone in others.",
-      q:"What would a step look like that is neither a sprint nor a wait?", move:"name which of the two it is, then take one small step at an easy pace."}
+   x:{voice:"Sometimes I force it. Sometimes I put it off.", feel:"Both strategies appeared equally: a pull to force in some situations and to postpone in others. It is likely that you bounce between the two.",
+      q:"Do I recognise bouncing between the two: forcing it, and putting it off when that does not work, rather than taking the next step I can influence? What would a step look like that is neither a sprint nor a wait?", move:"name which of the two it is, then take one small step at an easy pace."}
   }}
 ];
 
@@ -803,22 +809,33 @@ function single(p, text){
   return h;
 }
 // all five at once, laid out like Mirko's diagram: Open on top, Connected left, Advancing in the middle, Directed right, Grounded below
-const POS = {open:[200,74], connected:[66,206], advancing:[200,206], directed:[334,206], grounded:[200,338]};
+const POS = {open:[200,66], connected:[58,212], advancing:[200,212], directed:[342,212], grounded:[200,358]};
 const TAB = ["open","connected","advancing","directed","grounded"];
 let view = null, selKey = null, lastKey = "";
 const NEEDLE = "var(--sky)";   // Caspar Leadership teal
+// the word under each gauge: the aligned word, "slightly …" when one or two answers sat on a side, the side's own word when it led, "bouncing" when both sides appeared equally
+function gaugeWord(p){
+  const n = p.n, W = WORDS[p.f.key], lc = t => t.toLowerCase();
+  if (n.a === 4) return [lc(W.a), "a"];
+  if (p.fam === "a") return n.b > n.c ? ["slightly " + lc(W.b), "b"] : n.c > n.b ? ["slightly " + lc(W.c), "c"] : ["slightly bouncing", "x"];
+  if (p.fam === "x") return ["bouncing", "x"];
+  return [lc(W[p.fam]), p.fam];
+}
 function mini(p, isEdge){
   // a bold gauge: a thick dark arc and one leaf-shaped needle that tips toward the side the four answers leaned to
   const [cx,cy] = POS[p.f.key], r = 34, n = p.n; let g = "";
   const pt = (deg, rad) => [(cx+rad*Math.sin(deg*Math.PI/180)).toFixed(1), (cy-rad*Math.cos(deg*Math.PI/180)).toFixed(1)];
   const [x0,y0] = pt(-90,r), [x1,y1] = pt(90,r);
-  g += `<circle class="halo" cx="${cx}" cy="${cy+(isEdge?-3:-9)}" r="${isEdge?60:54}"/>`;
+  g += `<circle class="halo" cx="${cx}" cy="${cy+(isEdge?3:-2)}" r="${isEdge?66:60}"/>`;
   g += `<path d="M ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1}" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="butt"/>`;
-  const lean = n.b - n.c, deg = lean*20;                                  // one step of 20 degrees per answer
-  const col = NEEDLE;                                                   // every needle the same colour
-  g += `<g class="needle${deg?" tick":""}" style="--deg:${deg}deg;--n:${Math.abs(lean)};transform-origin:${cx}px ${cy}px"><path d="M ${cx} ${cy+2} Q ${cx-5} ${cy-18} ${cx} ${cy-47} Q ${cx+5} ${cy-18} ${cx} ${cy+2} Z" fill="${col}" stroke="var(--paper)" stroke-width="1.2" stroke-linejoin="round"/></g>`;
+  // one needle per side that was chosen: stone to the left for avoiding, reddish brown to the right for controlling, 20 degrees per answer
+  const needle = (deg, col) => `<g class="needle${deg?" tick":""}" style="--deg:${deg}deg;--n:${Math.abs(deg)/20};transform-origin:${cx}px ${cy}px"><path d="M ${cx} ${cy+2} Q ${cx-5} ${cy-18} ${cx} ${cy-47} Q ${cx+5} ${cy-18} ${cx} ${cy+2} Z" fill="${col}" stroke="var(--paper)" stroke-width="1.2" stroke-linejoin="round"/></g>`;
+  if (n.b && n.c) g += needle(-n.c*20, "var(--c-col)") + needle(n.b*20, "var(--b-col)");
+  else g += needle((n.b-n.c)*20, n.b ? "var(--b-col)" : n.c ? "var(--c-col)" : NEEDLE);
+  const [sw, sc] = gaugeWord(p);
   g += `<text class="dn" x="${cx}" y="${cy+26}" text-anchor="middle">${p.f.name}</text>`;
-  if (isEdge) g += `<text class="edge" x="${cx}" y="${cy+38}" text-anchor="middle">Your edge</text>`;
+  g += `<text class="gw ${sc}" x="${cx}" y="${cy+39}" text-anchor="middle">${sw}</text>`;
+  if (isEdge) g += `<text class="edge" x="${cx}" y="${cy+52}" text-anchor="middle">Start here</text>`;
   return `<g class="dial" data-key="${p.f.key}" role="button" tabindex="0" aria-label="${p.f.name}: ${obs(p.f.key,n)}">${g}</g>`;
 }
 // builds the five dials (and replays the needle swing)
@@ -826,7 +843,7 @@ let focusKey = null;                       // null = the five together; otherwis
 // draws the five gauges (and replays their needles sliding into place)
 function drawCompass(){
   const {perF, edge} = view;
-  const sides = `<text class="side" x="-104" y="192">← AVOIDING</text><text class="side" x="504" y="192" text-anchor="end">CONTROLLING →</text><text class="side up" x="200" y="-16" text-anchor="middle">↑ ALIGNED</text>`;
+  const sides = `<text class="side" x="-104" y="198">← AVOIDING</text><text class="side" x="504" y="198" text-anchor="end">CONTROLLING →</text><text class="side up" x="200" y="-16" text-anchor="middle">↑ ALIGNED</text>`;
   document.getElementById("nodes").innerHTML = sides + TAB.map(k=>mini(perF.find(q=>q.f.key===k), edge && edge.f.key===k)).join("");
   showFocus(false);
 }
@@ -873,22 +890,45 @@ function render(){
   // the one or two foundations to work on: fewest aligned answers first, fully aligned ones never included
   const focus = [...perF].filter(p=>p.a<4).sort((p,q)=> p.a-q.a || ORDER.indexOf(p.f.key)-ORDER.indexOf(q.f.key)).slice(0,2);
 
-  // overall: cross-foundation reading from the brief (three or more foundations in one family)
+  // overall: the headline says which side led; the sentence below names the specific patterns, one level deeper than the five foundations
+  const DO = {   // what each pattern does, and what it does instead of
+    open:     {b:"think your way to certainty",   c:"look away from open questions",          a:"staying curious"},
+    grounded: {b:"brace against what is",         c:"stay away from your own feelings",       a:"accepting what is"},
+    connected:{b:"manage your relationships",     c:"keep your distance from others",         a:"trusting the connection"},
+    directed: {b:"meet external expectations",    c:"wait rather than follow your own inner voice", a:"standing by what you want"},
+    advancing:{b:"push harder for results",       c:"put off the next step",                  a:"taking the next step you can influence"}
+  };
+  const join = a => a.length<2 ? a.join("") : a.slice(0,-1).join(", ") + " and " + a[a.length-1];
+  const lw = (k,m) => WORDS[k][m].toLowerCase();
+  const say = (m, strict) => perF.filter(p=> strict ? p.fam===m : (p.fam==="a" && p.a<4 && (m==="b" ? p.n.b>p.n.c : p.n.c>p.n.b))).map(p=>`${DO[p.f.key][m]} (${lw(p.f.key,m)})`);
+  let ctrl = say("b",true), avoid = say("c",true); const bounce = perF.filter(p=>p.fam==="x");
+  const soft = !ctrl.length && !avoid.length && !bounce.length;          // every foundation counted as aligned: name the lighter pulls
+  if (soft){ ctrl = say("b",false); avoid = say("c",false); }
+  const lead = soft ? "Where your answers were not aligned, you tended to " : "In these situations you tended to ";
+  let specific = "";
+  if (ctrl.length && avoid.length) specific = `${lead}${join(ctrl)}, while you also tended to ${join(avoid)}.`;
+  else if (ctrl.length || avoid.length) specific = `${lead}${join(ctrl.length?ctrl:avoid)}.`;
+  if (bounce.length){
+    const B = bounce.length>=3
+      ? `In ${bounce.length===5?"all five":bounce.length} foundations you applied both controlling and avoiding patterns, bouncing between the two rather than trusting the aligned response.`
+      : `In ${join(bounce.map(p=>p.f.name))} you applied both controlling and avoiding patterns (${bounce.map(p=>lw(p.f.key,"b")+" and "+lw(p.f.key,"c")).join("; ")}), bouncing between the two rather than ${join(bounce.map(p=>DO[p.f.key].a))}.`;
+    specific += (specific?" ":"") + B;
+  }
   let sk, title, shapeH, shapeT;
   const note = " This is an observation about these twenty answers, not a trait.";
   if (allGood){ sk="a"; title=`Your compass <em class="a">holds centre</em>.`; shapeH=`<span class="a">Aligned</span> in all five foundations.`;
     shapeT="Every response you selected was the aligned one." + note; }
   else if (fc.b>=3){ sk="b"; title=`Your compass tips toward <em class="b">controlling</em>.`; shapeH=`<span class="b">Controlling</span> responses led in ${fc.b} of 5 foundations.`;
-    shapeT="Across the sampled situations your most frequent response mode was control. Based on the specific situation, this could surface as overthinking, resisting, pleasing, shoulding or forcing."; }
+    shapeT=specific + note; }
   else if (fc.c>=3){ sk="c"; title=`Your compass tips toward <em class="c">avoiding</em>.`; shapeH=`<span class="c">Avoiding</span> responses led in ${fc.c} of 5 foundations.`;
-    shapeT="Across the sampled situations your most frequent response mode was avoidance. Based on the specific situation, this could surface as avoiding, dissociating, withdrawing, drifting or delaying."; }
+    shapeT=specific + note; }
   else if (fc.a>=3){ sk="a";
     const pull = n.b>n.c ? ["b","a pull to the right"] : n.c>n.b ? ["c","a pull to the left"] : ["x","a pull to both sides"];
     title=`Your compass <em class="a">holds centre</em>, with <em class="${pull[0]}">${pull[1]}</em>.`;
     shapeH=`<span class="a">Aligned</span> responses led in ${fc.a} of 5 foundations.`;
-    shapeT=`Aligned was your most frequent response across the sampled situations. Where it was not, the response sat more often at the ${n.b>n.c?"controlling":n.c>n.b?"avoiding":"controlling and avoiding"} pole${n.b===n.c?"s equally":""}. Those places are where to look.` + note; }
-  else { sk="x"; title=`Your compass <em class="x">swings both ways</em>.`; shapeH=`<span class="x">No single mode</span> led across the five foundations.`;
-    shapeT="Aligned, controlling and avoiding responses each led in different foundations. Read the dials one by one: the pattern differs from foundation to foundation." + note; }
+    shapeT=(specific || "Aligned was your most frequent response across the sampled situations.") + note; }
+  else { sk="x"; title=`Your compass <em class="x">swings both ways</em>.`; shapeH=`Both <span class="b">controlling</span> and <span class="c">avoiding</span> patterns appeared.`;
+    shapeT=(specific || "Your answers moved between aligned, controlling and avoiding from one foundation to the next.") + note; }
   document.getElementById("title").innerHTML = title;
   document.getElementById("shape-h").innerHTML = shapeH;
   document.getElementById("shape-t").textContent = shapeT;
@@ -926,7 +966,7 @@ function render(){
     <article class="card ${p.fam}${isEdge?" begin":""}${exp?" open":""}" id="card-${p.f.key}">
       <div class="sum">
         <div class="head"><h3>${p.f.name}</h3><p class="ess">${p.f.ess}</p></div>
-        <div class="chips"><span class="chip ${p.fam}">${L.label}</span>${isEdge?'<span class="chip edge">Your edge</span>':""}</div>
+        <div class="chips"><span class="chip ${p.fam}">${L.label}</span>${isEdge?'<span class="chip edge">Start here</span>':""}</div>
         <p class="four">Of your four answers here: ${[p.n.c&&`<b class="c">${p.n.c} ${W.c.toLowerCase()}</b>`, p.n.a&&`<b class="a">${p.n.a} ${W.a.toLowerCase()}</b>`, p.n.b&&`<b class="b">${p.n.b} ${W.b.toLowerCase()}</b>`].filter(Boolean).join(", ")}.</p>
         <p class="voice ${p.fam}">“${t.voice}”</p>
         <p class="hook">${hook}</p>
