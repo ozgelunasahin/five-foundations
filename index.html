@@ -544,7 +544,7 @@ body:has(#quiz:not([hidden]) #q-intro:not([hidden])){padding-bottom:0}
         <div><dt class="a">Aligned · up</dt><dd>The foundation was available in that situation: curious, grounded, authentic, directed or engaged.</dd></div>
         <div><dt class="c">Avoiding · left</dt><dd>The neglecting side. It can show as avoiding, dissociating, withdrawing, drifting or delaying.</dd></div>
         <div><dt class="b">Controlling · right</dt><dd>The clinging side. It can show as overthinking, resisting, pleasing, shoulding or forcing.</dd></div>
-        <div><dt>Shadow</dt><dd>Three of the four answers were aligned and one sat on a side. The needle tips one step, and the word reads “slightly …”.</dd></div>
+        <div><dt>Slightly …</dt><dd>Three of the four answers were aligned and one sat on a side. The needle tips one step, and the word reads “slightly …”.</dd></div>
         <div><dt>Bouncing</dt><dd>Both sides appeared across the four situations, so the gauge shows two needles. It is likely that you move between the two strategies.</dd></div>
       </dl>
       <p>The counts describe which responses you selected across four prompts. They do not measure how intense an experience is, how stable it is over time, or a developmental stage. Mixed answers within a foundation are not noise. They often show a foundation that depends on the situation, or one in transition.</p>
@@ -763,7 +763,7 @@ function family(n){
 function labels(key, n){
   const W = WORDS[key], k = `${n.a}${n.b}${n.c}`;
   const T = {
-    "400":[`Consistently ${W.a}`], "310":[`${W.a} (${W.b}-Shadow)`], "301":[`${W.a} (${W.c}-Shadow)`],
+    "400":[`Consistently ${W.a}`], "310":[`${W.a} and slightly ${W.b.toLowerCase()}`], "301":[`${W.a} and slightly ${W.c.toLowerCase()}`],
     "220":[`Slightly ${W.b}`], "202":[`Slightly ${W.c}`], "211":[`${W.a}, Slight Bouncing`],
     "130":[W.b], "103":[W.c],
     "121":[`${W.b}, mixed`, `Unstable ${W.b}`], "112":[`${W.c}, mixed`, `Unstable ${W.c}`],
@@ -827,7 +827,7 @@ function mini(p, isEdge){
   const [cx,cy] = POS[p.f.key], r = 34, n = p.n; let g = "";
   const pt = (deg, rad) => [(cx+rad*Math.sin(deg*Math.PI/180)).toFixed(1), (cy-rad*Math.cos(deg*Math.PI/180)).toFixed(1)];
   const [x0,y0] = pt(-90,r), [x1,y1] = pt(90,r);
-  g += `<circle class="halo" cx="${cx}" cy="${cy+(isEdge?3:-2)}" r="${isEdge?66:60}"/>`;
+  g += `<circle class="halo" cx="${cx}" cy="${cy+(isEdge?3:-2)}" r="${isEdge?74:70}"/>`;
   g += `<path d="M ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1}" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="butt"/>`;
   // one needle per side that was chosen: stone to the left for avoiding, reddish brown to the right for controlling, 20 degrees per answer
   const needle = (deg, col) => `<g class="needle${deg?" tick":""}" style="--deg:${deg}deg;--n:${Math.abs(deg)/20};transform-origin:${cx}px ${cy}px"><path d="M ${cx} ${cy+2} Q ${cx-5} ${cy-18} ${cx} ${cy-47} Q ${cx+5} ${cy-18} ${cx} ${cy+2} Z" fill="${col}" stroke="var(--paper)" stroke-width="1.2" stroke-linejoin="round"/></g>`;
@@ -980,7 +980,7 @@ function render(){
       </div>
       <div class="more" id="more-${p.f.key}"${exp?"":" hidden"}>
         <div class="blk"><div class="k">What you answered</div><ul class="cl">${cl}</ul></div>
-        ${shadows.map(k=>`<div class="blk"><div class="k">The shadow</div><p><span class="voice sm ${k}">“${p.f.t[k].voice}”</span><br>${p.f.t[k].feel}</p></div>`).join("")}
+        ${shadows.map(k=>`<div class="blk"><div class="k">Slightly ${W[k].toLowerCase()}</div><p><span class="voice sm ${k}">“${p.f.t[k].voice}”</span><br>${p.f.t[k].feel}</p></div>`).join("")}
         ${p.fam!=="a" ? `<div class="blk"><div class="k">Also available</div><p><span class="voice sm a">“${p.f.t.a.voice}”</span><br>The aligned form of the same foundation. ${p.f.t.a.feel}</p></div>` : ""}
         <div class="blk q"><div class="k">Worth exploring</div><p>${(p.fam==="a"&&shadows.length ? p.f.t[shadows[0]] : t).q}</p></div>
         <div class="blk"><div class="k">Try this</div><p>${tryIt}</p></div>
