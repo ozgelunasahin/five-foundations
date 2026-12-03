@@ -608,6 +608,7 @@ body:has(#quiz:not([hidden]) #q-intro:not([hidden])){padding-bottom:0}
         <button class="btn ghost" type="button" id="retake">Retake the questionnaire</button>
         <button class="btn ghost" type="button" id="invite">Invite a friend to take the mirror</button>
         <button class="btn ghost" type="button" id="fb-open" aria-expanded="false" aria-controls="fb-form">Give feedback on the questionnaire</button>
+        <span class="inv-msg" id="fb-done" role="status" aria-live="polite" style="text-align:left;max-width:none" hidden>Thank you. Your feedback has reached us.</span>
         <span class="toast" id="toast" role="status" aria-live="polite" hidden></span>
       </div>
       <form class="fb" id="fb-form" novalidate hidden>
@@ -1258,7 +1259,7 @@ document.getElementById("retake").addEventListener("click", ()=>{ finished = fal
       const r = await fetch(CONFIG.sendCardEndpoint, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(d)});
       let ok = r.ok; try { const j = await r.json(); ok = j.ok === true; } catch(_){}
       if (!ok) throw new Error();
-      btn.textContent = "Sent"; say("Thank you. Your feedback has reached us.");
+      form.hidden = true; open.hidden = true; document.getElementById("fb-done").hidden = false;   // the form closes; only the thank-you stays
     } catch(err){ btn.disabled = false; btn.textContent = "Send feedback"; say("That didn't go through. Please try again.", true); }
   });
 })();
