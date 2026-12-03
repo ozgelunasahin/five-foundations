@@ -895,15 +895,15 @@ function render(){
 
   // overall: the headline says which side led; the sentence below names the specific patterns, one level deeper than the five foundations
   const DO = {   // what each pattern does, and what it does instead of
-    open:     {b:"think your way to certainty",   c:"look away from open questions",          a:"staying curious"},
+    open:     {b:"think your way to certainty",   c:"look away from open questions or opposition",       a:"staying curious"},
     grounded: {b:"brace against what is",         c:"stay away from your own feelings",       a:"accepting what is"},
-    connected:{b:"manage your relationships",     c:"keep your distance from others",         a:"trusting the connection"},
+    connected:{b:"manage your relationships", w:{b:"pleasing/manipulating"}, c:"keep your distance from others",         a:"trusting the connection"},
     directed: {b:"meet external expectations",    c:"wait rather than follow your own inner voice", a:"standing by what you want"},
     advancing:{b:"push harder for results",       c:"put off the next step",                  a:"taking the next step you can influence"}
   };
   const join = a => a.length<2 ? a.join("") : a.slice(0,-1).join(", ") + " and " + a[a.length-1];
   const lw = (k,m) => WORDS[k][m].toLowerCase();
-  const say = (m, strict) => perF.filter(p=> strict ? p.fam===m : (p.fam==="a" && p.a<4 && (m==="b" ? p.n.b>p.n.c : p.n.c>p.n.b))).map(p=>`${DO[p.f.key][m]} (${lw(p.f.key,m)})`);
+  const say = (m, strict) => perF.filter(p=> strict ? p.fam===m : (p.fam==="a" && p.a<4 && (m==="b" ? p.n.b>p.n.c : p.n.c>p.n.b))).map(p=>`${DO[p.f.key][m]} (${(DO[p.f.key].w||{})[m] || lw(p.f.key,m)})`);
   let ctrl = say("b",true), avoid = say("c",true); const bounce = perF.filter(p=>p.fam==="x");
   const soft = !ctrl.length && !avoid.length && !bounce.length;          // every foundation counted as aligned: name the lighter pulls
   if (soft){ ctrl = say("b",false); avoid = say("c",false); }
