@@ -535,7 +535,7 @@ body:has(#quiz:not([hidden]) #q-intro:not([hidden])){padding-bottom:0}
 
     <!-- the five together, on their own; a tab or a tap on a gauge opens one foundation in focus -->
     <div class="stage" id="stage">
-      <div class="stage-viz"><svg class="map" viewBox="-150 -44 700 480" aria-label="Your compass: five foundations, Advancing in the middle. Left is avoiding, right is controlling, up is aligned." id="map"><g id="nodes"></g></svg></div>
+      <div class="stage-viz"><svg class="map" viewBox="-150 -44 700 480" aria-label="Your compass: five foundations, Advancing in the middle. Each needle tips toward avoiding or toward controlling, and stays in the centre when aligned." id="map"><g id="nodes"></g></svg></div>
       <aside class="stage-panel" id="focus-panel" hidden>
         <div id="zoom-card" aria-live="polite"></div>
       </aside>
@@ -544,19 +544,6 @@ body:has(#quiz:not([hidden]) #q-intro:not([hidden])){padding-bottom:0}
 
     <ul class="glance" id="glance" hidden></ul>
 
-    <details class="gloss">
-      <summary>How to read the compass</summary>
-      <p>The compass shows all five foundations at once, with Advancing in the middle. Each foundation is one gauge. Each foundation had four prompts, and every answer moves a needle one step: to the left for an avoiding answer, to the right for a controlling one. An aligned answer does not move it. So a needle pointing straight up means your answers were aligned, and the further it tips, the more your answers went to that side.</p>
-      <p>If you gave avoiding and controlling answers in the same foundation, the gauge shows two needles, one for each side. The word under each name says the same in short. Tap a gauge, or its name below the compass, to open that foundation. It shows how your four answers were spread, and what to try.</p>
-      <dl>
-        <div><dt class="a">Aligned · up</dt><dd>The foundation was available in that situation: curious, grounded, authentic, directed or engaged.</dd></div>
-        <div><dt class="c">Avoiding · left</dt><dd>The neglecting side. It can show as avoiding, dissociating, withdrawing, drifting or delaying.</dd></div>
-        <div><dt class="b">Controlling · right</dt><dd>The clinging side. It can show as overthinking, resisting, pleasing, shoulding or forcing.</dd></div>
-        <div><dt>Slightly …</dt><dd>Three of the four answers were aligned and one sat on a side. The needle tips one step, and the word reads “slightly …”.</dd></div>
-        <div><dt>Bouncing</dt><dd>Both sides appeared across the four situations, so the gauge shows two needles. It is likely that you move between the two strategies.</dd></div>
-      </dl>
-      <p>The counts describe which responses you selected across four prompts. They do not measure how intense an experience is, how stable it is over time, or a developmental stage. Mixed answers within a foundation are not noise. They often show a foundation that depends on the situation, or one in transition.</p>
-    </details>
 
 
     <!-- 4. practice -->
@@ -958,8 +945,9 @@ function render(){
   else if (fc.c>=3){ sk="c"; title=`Your compass tips toward <em class="c">avoiding</em>.`; shapeH=`<span class="c">Avoiding</span> responses led in ${fc.c} of 5 foundations.`;
     shapeT=specific + note; }
   else if (fc.a>=3){ sk="a";
-    const pull = n.b>n.c ? ["b","a pull to the right"] : n.c>n.b ? ["c","a pull to the left"] : ["x","a pull to both sides"];
-    title=`Your compass <em class="a">holds centre</em>, with <em class="${pull[0]}">${pull[1]}</em>.`;
+    // never left or right in words: a reader does not know which side is which
+    const pull = n.b>n.c ? `a pull toward <em class="b">controlling</em>` : n.c>n.b ? `a pull toward <em class="c">avoiding</em>` : `a pull toward both <em class="b">controlling</em> and <em class="c">avoiding</em>`;
+    title=`Your compass <em class="a">holds centre</em>, with ${pull}.`;
     shapeH=`<span class="a">Aligned</span> responses led in ${fc.a} of 5 foundations.`;
     shapeT=(specific || "Aligned was your most frequent response across the sampled situations.") + note; }
   else { sk="x"; title=`You apply both <em class="b">controlling</em> and <em class="c">avoiding</em> patterns, rather than trusting.`;
