@@ -413,6 +413,22 @@ details.editor summary::before{border-width:1px}
 .inv-news{display:grid;gap:8px;justify-items:end}
 .inv-msg{font-family:var(--display);font-size:13.5px;font-weight:600;color:var(--sky);text-align:right;max-width:240px}
 .inv-msg.bad{color:var(--earth)}
+.fb{border-top:1px solid var(--ink);margin-top:28px;padding-top:22px;display:grid;gap:18px;max-width:640px}
+.fb-lede{font-size:16.5px;color:var(--ink-2);margin:0}
+.fb fieldset{border:0;padding:0;margin:0;min-width:0}
+.fb legend,.fb-q{font-family:var(--display);font-size:15px;font-weight:600;color:var(--ink);padding:0}
+.fb-q{display:grid;gap:8px}
+.fb textarea{font:inherit;font-family:var(--body);font-size:16.5px;font-weight:400;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;resize:vertical}
+.fb textarea:focus{outline:none;border-color:var(--ink)}
+.fb-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fb-opts label{cursor:pointer}
+.fb-opts input{position:absolute;opacity:0;pointer-events:none}
+.fb-opts span{display:inline-block;font-family:var(--display);font-size:14px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:8px 16px;color:var(--ink-2)}
+.fb-opts label:hover span{border-color:var(--ink)}
+.fb-opts input:checked + span{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.fb-opts input:focus-visible + span{outline:2px solid var(--sky);outline-offset:2px}
+.fb-end{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.fb-end .inv-msg{text-align:left;max-width:none}
 .inv-end{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 @media (max-width:760px){ .inv{grid-template-columns:1fr;gap:10px} .inv-news{justify-items:start} .inv-msg{text-align:left} .inv .btn{justify-self:start} }
 footer.foot1{display:block;margin-top:clamp(48px,8vh,90px);border-top:1px solid var(--line);padding-top:16px}
@@ -558,7 +574,7 @@ body:has(#quiz:not([hidden]) #q-intro:not([hidden])){padding-bottom:0}
           <div class="steps" style="margin-top:12px">
             <div class="step"><small>Daily</small><b>Recognise</b><p id="step-recognise"></p></div>
             <div class="step"><small>In the moment</small><b>Choose</b><p id="step-choose"></p></div>
-            <div class="step"><small>Weekly</small><b>Re-author</b><p>One reflective hour on the foundation your compass points to, alone or with someone. A coach, a trusted peer or a partner who knows you well will see things you cannot.</p></div>
+            <div class="step"><small>Weekly</small><b>Re-author</b><p>Journal for fifteen minutes on your compass, and reflect on how you want to show up next week. An honest conversation with a coach, a trusted peer or a partner who knows you well might open up an interesting perspective.</p></div>
             <div class="step"><small>Quarterly</small><b>Re-mirror</b><p>Take the questionnaire again and compare. The signature does shift, sometimes within months, sometimes within years.</p></div>
           </div>
         </div>
@@ -592,8 +608,19 @@ body:has(#quiz:not([hidden]) #q-intro:not([hidden])){padding-bottom:0}
       <div class="inv-end">
         <button class="btn ghost" type="button" id="retake">Retake the questionnaire</button>
         <button class="btn ghost" type="button" id="invite">Invite a friend to take the mirror</button>
+        <button class="btn ghost" type="button" id="fb-open" aria-expanded="false" aria-controls="fb-form">Give feedback on the questionnaire</button>
         <span class="toast" id="toast" role="status" aria-live="polite" hidden></span>
       </div>
+      <form class="fb" id="fb-form" novalidate hidden>
+        <div class="eyebrow">Feedback on the questionnaire</div>
+        <p class="fb-lede">Four short questions. Your answers help us improve the questionnaire. Answer as many as you like.</p>
+        <fieldset><legend>1. How well does the result describe you?</legend>
+          <div class="fb-opts"><label><input type="radio" name="fb-fit" value="Not at all"><span>Not at all</span></label><label><input type="radio" name="fb-fit" value="Partly"><span>Partly</span></label><label><input type="radio" name="fb-fit" value="Mostly"><span>Mostly</span></label><label><input type="radio" name="fb-fit" value="Very well"><span>Very well</span></label></div></fieldset>
+        <label class="fb-q" for="fb-unclear">2. Was any question or answer unclear, or hard to choose?<textarea id="fb-unclear" rows="3" maxlength="1500"></textarea></label>
+        <label class="fb-q" for="fb-useful">3. What was most useful to you on the result page?<textarea id="fb-useful" rows="3" maxlength="1500"></textarea></label>
+        <label class="fb-q" for="fb-change">4. What would you change or add?<textarea id="fb-change" rows="3" maxlength="1500"></textarea></label>
+        <div class="fb-end"><button class="btn" type="submit" id="fb-btn">Send feedback</button><span class="inv-msg" id="fb-msg" role="status" aria-live="polite" hidden></span></div>
+      </form>
     </section>
 
     <details class="editor" id="editor" hidden>
@@ -815,13 +842,13 @@ function gaugeWord(p){
   if (p.fam === "x") return ["bouncing", "x"];
   return [lc(W[p.fam]), p.fam];
 }
-// the tags in the focus view: one label, or one tag per side when both controlling and avoiding answers were given
+// the tags in the focus view: one label; one tag per side when both controlling and avoiding answers were given; aligned with a slight lean gets the aligned tag and a separate "Slightly …" tag
 function tags(p, L){
   const n = p.n, W = WORDS[p.f.key];
-  if (!(n.b && n.c)) return `<span class="chip ${p.fam}">${L.label}</span>`;
+  if (!(n.b && n.c) && !(p.fam === "a" && n.a < 4)) return `<span class="chip ${p.fam}">${L.label}</span>`;
   const soft = p.fam === "a" ? "Slightly " : "";
   const cap = t => soft ? soft + t.toLowerCase() : t;
-  const sides = [["b",n.b],["c",n.c]].sort((x,y)=>y[1]-x[1]).map(q=>`<span class="chip ${q[0]}">${cap(W[q[0]])}</span>`).join("");
+  const sides = [["b",n.b],["c",n.c]].filter(q=>q[1]).sort((x,y)=>y[1]-x[1]).map(q=>`<span class="chip ${q[0]}">${cap(W[q[0]])}</span>`).join("");
   return (p.fam === "a" ? `<span class="chip a">${W.a}</span>` : "") + sides;
 }
 function mini(p, isEdge){
@@ -907,7 +934,7 @@ function render(){
   let ctrl = say("b",true), avoid = say("c",true); const bounce = perF.filter(p=>p.fam==="x");
   const soft = !ctrl.length && !avoid.length && !bounce.length;          // every foundation counted as aligned: name the lighter pulls
   if (soft){ ctrl = say("b",false); avoid = say("c",false); }
-  const lead = soft ? "Where your answers were not aligned, you tended to " : "In the twenty situations you answered about, you tended to ";
+  const lead = soft ? "Where your answers were not aligned, you tended to " : "You tended to ";
   let specific = "";
   if (ctrl.length && avoid.length) specific = `${lead}${join(ctrl)}, while you also tended to ${join(avoid)}.`;
   else if (ctrl.length || avoid.length) specific = `${lead}${join(ctrl.length?ctrl:avoid)}.`;
@@ -933,9 +960,9 @@ function render(){
   else { sk="x"; title=`You apply both <em class="b">controlling</em> and <em class="c">avoiding</em> patterns, rather than trusting.`;
     // the line under it names the person's own words on each side (from foundations where a side led or both appeared equally)
     const side = m => perF.filter(p=>p.fam===m || p.fam==="x").map(p=>lw(p.f.key,m));
-    const sb = side("b"), sc = side("c");
-    shapeH = (sb.length && sc.length) ? `Here: <span class="b">${join(sb)}</span> on one side, <span class="c">${join(sc)}</span> on the other.`
-           : `Here: <span class="${sb.length?"b":"c"}">${join(sb.length?sb:sc)}</span>, next to foundations that were aligned.`;
+    const sb = side("b"), sc = side("c"), cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
+    shapeH = (sb.length && sc.length) ? `<span class="b">${cap1(join(sb))}</span> on one side, <span class="c">${join(sc)}</span> on the other.`
+           : `<span class="${sb.length?"b":"c"}">${cap1(join(sb.length?sb:sc))}</span>, next to foundations that were aligned.`;
     shapeT=(specific || "Your answers moved between aligned, controlling and avoiding from one foundation to the next.") + note; }
   document.getElementById("title").innerHTML = title;
   document.getElementById("shape-h").innerHTML = shapeH;
@@ -993,16 +1020,13 @@ function render(){
 
   // practice rhythm, matched to the edge
   const ePoles = edge.fam==="x" ? ["b","c"] : edge.fam==="a" ? ["b","c"].filter(k=>edge.n[k]) : [edge.fam];
-  // the Daily and In-the-moment steps follow the result: one line for each foundation to work on (up to two), each with its own small move
-  const LITTLE = {open:"Open up a little", grounded:"Ground a little", connected:"Connect a little", directed:"Choose a little", advancing:"Advance a little"};
+  // the Daily step follows the result: one naming line for each foundation to work on (up to two)
   const sidesOf = p => ["b","c"].filter(k=>p.n[k]).sort((x,y)=>p.n[y]-p.n[x]);
-  const moveOf = p => p.f.t[p.fam==="a" ? sidesOf(p)[0] : p.fam].move;
   document.getElementById("step-recognise").innerHTML = allGood
     ? "Once or twice a day, notice which foundation you are acting from. Recognition keeps it available."
     : "Once or twice a day, name it as it arises. " + focus.map(p=>`In <b>${p.f.name}</b>: ${sidesOf(p).map(k=>`“I notice I am ${WORDS[p.f.key][k].toLowerCase()} right now.”`).join(" or ")}`).join(" ") + " No fixing. Recognition itself loosens the grip.";
-  document.getElementById("step-choose").innerHTML = allGood
-    ? "When pressure rises, feel for the aligned response before you act. One breath is enough."
-    : "Once it is named, try a small move and let the foundation do its work. " + focus.map(p=>`<b>${LITTLE[p.f.key]}:</b> ${moveOf(p)}`).join(" ");
+  // In the moment is the same for everyone: broad, naming all five foundations
+  document.getElementById("step-choose").textContent = "Take a pause. Widen your stance and see the options you have. Then choose the move that sits closer to your foundations: curiosity, grounding, connection, direction and engagement are always available to you.";
 }
 
 // ---------- interactions ----------
@@ -1212,6 +1236,26 @@ document.getElementById("retake").addEventListener("click", ()=>{ finished = fal
       if (!ok) throw new Error();
       btn.textContent = "Registered"; say("Thank you. We will write to " + v + " when retreat dates open.");
     } catch(err){ btn.disabled = false; btn.textContent = "Register interest"; say("That didn't go through. Please try again.", true); }
+  });
+})();
+// feedback on the questionnaire: four questions, no address asked; kept in its own list
+(function(){
+  const open = document.getElementById("fb-open"), form = document.getElementById("fb-form"), btn = document.getElementById("fb-btn"), msg = document.getElementById("fb-msg");
+  const say = (t, bad) => { msg.textContent = t; msg.hidden = false; msg.classList.toggle("bad", !!bad); };
+  open.addEventListener("click", ()=>{ form.hidden = !form.hidden; open.setAttribute("aria-expanded", String(!form.hidden)); if (!form.hidden){ form.scrollIntoView({behavior:"smooth", block:"nearest"}); } });
+  form.addEventListener("submit", async e=>{
+    e.preventDefault();
+    const fit = (form.querySelector('input[name="fb-fit"]:checked') || {}).value || "", val = id => document.getElementById(id).value.trim();
+    const d = {kind:"feedback", name: person, answers: answers.join(""), fit, unclear: val("fb-unclear"), useful: val("fb-useful"), change: val("fb-change")};
+    if (!d.fit && !d.unclear && !d.useful && !d.change){ say("Please answer at least one question.", true); return; }
+    if (!/^https:\/\//.test(CONFIG.sendCardEndpoint)) return;
+    btn.disabled = true; btn.textContent = "Sending…"; msg.hidden = true;
+    try {
+      const r = await fetch(CONFIG.sendCardEndpoint, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(d)});
+      let ok = r.ok; try { const j = await r.json(); ok = j.ok === true; } catch(_){}
+      if (!ok) throw new Error();
+      btn.textContent = "Sent"; say("Thank you. Your feedback has reached us.");
+    } catch(err){ btn.disabled = false; btn.textContent = "Send feedback"; say("That didn't go through. Please try again.", true); }
   });
 })();
 // a personal link opens the card directly
