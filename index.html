@@ -923,13 +923,14 @@ function render(){
   const DO = {   // what each pattern does, and what it does instead of
     open:     {b:"think your way to certainty",   c:"look away from open questions or opposition",       a:"staying curious"},
     grounded: {b:"brace against what is",         c:"stay away from your own feelings",       a:"accepting what is"},
-    connected:{b:"manage your relationships", w:{b:"pleasing/manipulating"}, c:"keep your distance from others",         a:"trusting the connection"},
+    connected:{b:"manage your relationships", w:{b:()=>[[8,9,10].some(i=>answers[i]==="b") && "pleasing", answers[11]==="b" && "manipulating"].filter(Boolean).join("/")},   // prompts 9 to 11 are the pleasing answers, prompt 12 the strategising one
+               c:"keep your distance from others",         a:"trusting the connection"},
     directed: {b:"meet external expectations",    c:"wait rather than follow your own inner voice", a:"standing by what you want"},
     advancing:{b:"push harder for results",       c:"put off the next step",                  a:"taking the next step you can influence"}
   };
   const join = a => a.length<2 ? a.join("") : a.slice(0,-1).join(", ") + " and " + a[a.length-1];
   const lw = (k,m) => WORDS[k][m].toLowerCase();
-  const say = (m, strict) => perF.filter(p=> strict ? p.fam===m : (p.fam==="a" && p.a<4 && (m==="b" ? p.n.b>p.n.c : p.n.c>p.n.b))).map(p=>`${DO[p.f.key][m]} (${(DO[p.f.key].w||{})[m] || lw(p.f.key,m)})`);
+  const say = (m, strict) => perF.filter(p=> strict ? p.fam===m : (p.fam==="a" && p.a<4 && (m==="b" ? p.n.b>p.n.c : p.n.c>p.n.b))).map(p=>`${DO[p.f.key][m]} (${((DO[p.f.key].w||{})[m] || (()=>""))() || lw(p.f.key,m)})`);
   let ctrl = say("b",true), avoid = say("c",true); const bounce = perF.filter(p=>p.fam==="x");
   const soft = !ctrl.length && !avoid.length && !bounce.length;          // every foundation counted as aligned: name the lighter pulls
   if (soft){ ctrl = say("b",false); avoid = say("c",false); }
@@ -1023,7 +1024,7 @@ function render(){
   const sidesOf = p => ["b","c"].filter(k=>p.n[k]).sort((x,y)=>p.n[y]-p.n[x]);
   document.getElementById("step-recognise").innerHTML = allGood
     ? "Once or twice a day, notice which foundation you are acting from. Recognition keeps it available."
-    : "Once or twice a day, name it as it arises. " + focus.map(p=>`In <b>${p.f.name}</b>: ${sidesOf(p).map(k=>`“I notice I am ${WORDS[p.f.key][k].toLowerCase()} right now.”`).join(" or ")}`).join(" ") + " No fixing. Recognition itself loosens the grip.";
+    : "Once or twice a day, name it as it arises. " + focus.map(p=>`In ${p.f.name}: ${sidesOf(p).map(k=>`“I notice I am ${WORDS[p.f.key][k].toLowerCase()} right now.”`).join(" or ")}`).join(" ") + " No fixing. Recognition itself loosens the grip.";
   // In the moment is the same for everyone: broad, naming all five foundations
   document.getElementById("step-choose").textContent = "Take a pause. Widen your stance and see the options you have. Then choose the move that sits closer to your foundations: curiosity, grounding, connection, direction and engagement are always available to you.";
 }
