@@ -920,17 +920,21 @@ function render(){
   const focus = [...perF].filter(p=>p.a<4).sort((p,q)=> p.a-q.a || ORDER.indexOf(p.f.key)-ORDER.indexOf(q.f.key)).slice(0,2);
 
   // overall: the headline says which side led; the sentence below names the specific patterns, one level deeper than the five foundations
+  // say what it is, from the answers given: which avoiding answers in Open (prompts 2 and 4 are about open questions, 1 and 3 about being contradicted),
+  // and which controlling answers in Connected (prompts 9 to 11 are the pleasing ones, prompt 12 the strategising one)
+  const has = (idx, k) => idx.some(i=>answers[i]===k);
+  const openC = "look away from " + (has([1,3],"c") && has([0,2],"c") ? "open questions and opposition" : has([0,2],"c") ? "opposition" : "open questions");
+  const connW = [has([8,9,10],"b") && "pleasing", has([11],"b") && "manipulating"].filter(Boolean).join(" and ");
   const DO = {   // what each pattern does, and what it does instead of
-    open:     {b:"think your way to certainty",   c:"look away from open questions or opposition",       a:"staying curious"},
+    open:     {b:"think your way to certainty",   c:openC,       a:"staying curious"},
     grounded: {b:"brace against what is",         c:"stay away from your own feelings",       a:"accepting what is"},
-    connected:{b:"manage your relationships", w:{b:()=>[[8,9,10].some(i=>answers[i]==="b") && "pleasing", answers[11]==="b" && "manipulating"].filter(Boolean).join("/")},   // prompts 9 to 11 are the pleasing answers, prompt 12 the strategising one
-               c:"keep your distance from others",         a:"trusting the connection"},
+    connected:{b:"manage your relationships", w:{b:connW}, c:"keep your distance from others",         a:"trusting the connection"},
     directed: {b:"meet external expectations",    c:"wait rather than follow your own inner voice", a:"standing by what you want"},
     advancing:{b:"push harder for results",       c:"put off the next step",                  a:"taking the next step you can influence"}
   };
   const join = a => a.length<2 ? a.join("") : a.slice(0,-1).join(", ") + " and " + a[a.length-1];
   const lw = (k,m) => WORDS[k][m].toLowerCase();
-  const say = (m, strict) => perF.filter(p=> strict ? p.fam===m : (p.fam==="a" && p.a<4 && (m==="b" ? p.n.b>p.n.c : p.n.c>p.n.b))).map(p=>`${DO[p.f.key][m]} (${((DO[p.f.key].w||{})[m] || (()=>""))() || lw(p.f.key,m)})`);
+  const say = (m, strict) => perF.filter(p=> strict ? p.fam===m : (p.fam==="a" && p.a<4 && (m==="b" ? p.n.b>p.n.c : p.n.c>p.n.b))).map(p=>`${DO[p.f.key][m]} (${(DO[p.f.key].w||{})[m] || lw(p.f.key,m)})`);
   let ctrl = say("b",true), avoid = say("c",true); const bounce = perF.filter(p=>p.fam==="x");
   const soft = !ctrl.length && !avoid.length && !bounce.length;          // every foundation counted as aligned: name the lighter pulls
   if (soft){ ctrl = say("b",false); avoid = say("c",false); }
@@ -941,7 +945,7 @@ function render(){
   if (bounce.length){
     const B = bounce.length>=3
       ? `In ${bounce.length===5?"all five":bounce.length} foundations you applied both controlling and avoiding patterns, bouncing between the two rather than trusting the aligned response.`
-      : `In ${join(bounce.map(p=>p.f.name))} you applied both controlling and avoiding patterns (${bounce.map(p=>lw(p.f.key,"b")+" and "+lw(p.f.key,"c")).join("; ")}), bouncing between the two rather than ${join(bounce.map(p=>DO[p.f.key].a))}.`;
+      : `In ${join(bounce.map(p=>p.f.name))} you applied both controlling and avoiding patterns (${bounce.map(p=>((DO[p.f.key].w||{}).b || lw(p.f.key,"b"))+" and "+lw(p.f.key,"c")).join("; ")}), bouncing between the two rather than ${join(bounce.map(p=>DO[p.f.key].a))}.`;
     specific += (specific?" ":"") + B;
   }
   let sk, title, shapeH, shapeT;
