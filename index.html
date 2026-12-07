@@ -625,7 +625,7 @@ body:has(#quiz:not([hidden]) #q-intro:not([hidden])){padding-bottom:0}
 
 <script>window.FF_REVIEW = /[#&?]review\b/.test(location.href);
 // GoatCounter: anonymous visit counts, no cookies. The answers and the name in the address are never sent: a fixed path is used instead.
-window.goatcounter = { no_onload: window.FF_REVIEW, path: /[#&]r=[abc]{20}/.test(location.hash) ? "opened a compass link" : "site visit", title: "Five Foundations", referrer: function(){ return document.referrer.split(/[?#]/)[0]; } };</script>
+window.goatcounter = { no_onload: window.FF_REVIEW, path: /[#&]r=[abc]{20}/.test(location.hash) ? (/[#&]from=email\b/.test(location.hash) ? "opened from the email" : "opened a compass link") : "site visit", title: "Five Foundations", referrer: function(){ return document.referrer.split(/[?#]/)[0]; } };</script>
 <script data-goatcounter="https://fivefoundations.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>
 // ---------- questionnaire: Draft v5.2, verbatim ----------
@@ -1057,6 +1057,7 @@ nodesEl.addEventListener("keydown", e=>{ const d = e.target.closest(".dial"); if
 
 const env = document.getElementById("envelope"), rec = document.getElementById("received"), pro = document.getElementById("profile");
 rec.addEventListener("click", ()=>{
+  if (window.finishedHere) track("entered the compass");   // only for people who just finished, so "finished" minus this = left before entering
   if (rec.classList.contains("opening")) return;
   const show = ()=>{ lorenz.stop(); env.hidden = true; pro.hidden = false; window.scrollTo({top:0, behavior:"auto"}); pro.classList.add("show"); drawCompass(); };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return show();
@@ -1156,7 +1157,7 @@ function finish(fromLink){
   if (!fromLink) answers = given.slice();
   finished = true; setWho(); render(); syncEditor(); saveLink();
   quiz.hidden = true; document.getElementById("q-wait").hidden = true; document.getElementById("envelope").hidden = false; lorenz.start(); window.scrollTo({top:0, behavior:"auto"});
-  if (!fromLink) track("finished");
+  if (!fromLink){ window.finishedHere = true; track("finished"); }
   if (!fromLink && CONFIG.sendToGoogleForm) sendToForm();
   if (!fromLink && mailTo && window.sendCompass) window.sendCompass(mailTo, wantsUpdates);
 }
