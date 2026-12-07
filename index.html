@@ -625,7 +625,7 @@ body:has(#quiz:not([hidden]) #q-intro:not([hidden])){padding-bottom:0}
 
 <script>window.FF_REVIEW = /[#&?]review\b/.test(location.href);
 // GoatCounter: anonymous visit counts, no cookies. The answers and the name in the address are never sent: a fixed path is used instead.
-window.goatcounter = { event: true, no_onload: window.FF_REVIEW, path: /[#&]r=[abc]{20}/.test(location.hash) ? (/[#&]from=email\b/.test(location.hash) ? "opened from the email" : "opened a compass link") : (/[#&]from=friend\b/.test(location.hash) ? "site visit, invited by a friend" : "site visit"), title: "Five Foundations", referrer: function(){ return document.referrer.split(/[?#]/)[0]; } };</script>
+window.goatcounter = { event: true, no_onload: window.FF_REVIEW, path: /[#&]r=[abc]{20}/.test(location.hash) ? (/[#&]from=email\b/.test(location.hash) ? "opened from the email" : "opened a compass link") : (/[#&]from=friend\b/.test(location.hash) ? "site visit, invited by a friend" : /[#&]from=website\b/.test(location.hash) ? "site visit, from the website" : "site visit"), title: "Five Foundations", referrer: function(){ return document.referrer.split(/[?#]/)[0]; } };</script>
 <script data-goatcounter="https://fivefoundations.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>
 // ---------- questionnaire: Draft v5.2, verbatim ----------
